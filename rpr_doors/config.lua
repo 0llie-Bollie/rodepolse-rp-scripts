@@ -1,0 +1,38 @@
+-- Røde Pølse RP: døre i politistationen (NG Comisaria MRPD). Bygget fra ng_comisaria_mrpd\doorlock.
+-- locked = låst fra start. Kun politiet (vRP-rettighed police.menu) og ejeren kan låse op og i.
+Config = {}
+Config.Perm = 'police.menu'
+Config.Doors = {
+    { id = 'ng_mrpd_01', label = 'Trappe og elevator (gård)', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 443.550, -988.000, 27.650 } } },
+    { id = 'ng_mrpd_02', label = 'Arrestindgang og registrering', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 454.150, -987.500, 27.650 } } },
+    { id = 'ng_mrpd_03', label = 'Afhøring', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 461.650, -987.500, 27.650 } } },
+    { id = 'ng_mrpd_04', label = 'Bevisrum', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 468.150, -987.500, 27.650 } } },
+    { id = 'ng_mrpd_05', label = 'Kamera- og kontrolrum', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 476.150, -987.500, 27.650 } } },
+    { id = 'ng_mrpd_06', label = 'Toiletter og bad', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 476.850, -984.000, 27.650 } } },
+    { id = 'ng_mrpd_07', label = 'Omklædning', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 468.350, -984.000, 27.650 } } },
+    { id = 'ng_mrpd_08', label = 'Våbenkammer', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 458.850, -984.000, 27.650 } } },
+    { id = 'ng_mrpd_09', label = 'Arresten (4 celler)', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 448.850, -984.000, 27.650 } } },
+    { id = 'ng_mrpd_10', label = 'Trappe og elevator (gade)', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 443.550, -988.000, 31.850 } } },
+    { id = 'ng_mrpd_11', label = 'Betjentkontor', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 456.150, -987.500, 31.850 } } },
+    { id = 'ng_mrpd_12', label = 'Pause og køkken', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 467.150, -987.500, 31.850 } } },
+    { id = 'ng_mrpd_13', label = 'Toiletter', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 473.650, -987.500, 31.850 } } },
+    { id = 'ng_mrpd_14', label = 'Teknikrum', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 478.150, -987.500, 31.850 } } },
+    { id = 'ng_mrpd_15', label = 'Chefens kontor', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 474.850, -984.000, 31.850 } } },
+    { id = 'ng_mrpd_16', label = 'Bag skranken', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 463.350, -984.000, 31.850 } } },
+    { id = 'ng_mrpd_17', label = 'Briefingrum', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 449.350, -984.000, 31.850 } } },
+    { id = 'ng_mrpd_18', label = 'Hovedindgang', locked = false, dist = 2.5, doors = { { 'v_ilev_ph_door01', 461.400, -976.150, 31.850 }, { 'v_ilev_ph_door002', 464.000, -976.150, 31.850 } } },
+    { id = 'ng_mrpd_19', label = 'Hovedindgang', locked = false, dist = 2.5, doors = { { 'v_ilev_ph_door01', 464.000, -976.150, 31.850 }, { 'v_ilev_ph_door002', 466.600, -976.150, 31.850 } } },
+    { id = 'ng_mrpd_20', label = 'Registrering (dør til gården)', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 452.650, -993.850, 27.650 } } },
+    { id = 'ng_mrpd_21', label = 'Bevisrum (dør til gården)', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 468.350, -993.850, 27.650 } } },
+    { id = 'ng_mrpd_22', label = 'Betjentdør (gård vest)', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 443.150, -985.100, 27.650 } } },
+    { id = 'ng_mrpd_23', label = 'Celle', locked = true, dist = 2, doors = { { 'v_ilev_ph_cellgate', 444.920, -979.450, 27.650 } } },
+    { id = 'ng_mrpd_24', label = 'Celle', locked = true, dist = 2, doors = { { 'v_ilev_ph_cellgate', 448.125, -979.450, 27.650 } } },
+    { id = 'ng_mrpd_25', label = 'Celle', locked = true, dist = 2, doors = { { 'v_ilev_ph_cellgate', 451.325, -979.450, 27.650 } } },
+    { id = 'ng_mrpd_26', label = 'Celle', locked = true, dist = 2, doors = { { 'v_ilev_ph_cellgate', 454.525, -979.450, 27.650 } } },
+    { id = 'ng_mrpd_27', label = 'Observation af afhøring', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 458.375, -991.375, 27.650 } } },
+    { id = 'ng_mrpd_28', label = 'Udgang til taget', locked = true, dist = 2, doors = { { 'v_ilev_ph_gendoor', 443.350, -988.150, 36.050 } } },
+    { id = 'ng_mrpd_30', label = 'Hundegård K9', locked = true, dist = 2, doors = { { 'v_ilev_gtdoor', 469.650, -1019.580, 27.650 } } },
+    { id = 'ng_mrpd_31', label = 'Hundegård K9', locked = true, dist = 2, doors = { { 'v_ilev_gtdoor', 474.025, -1019.580, 27.650 } } },
+    { id = 'ng_mrpd_32', label = 'Hundegård K9', locked = true, dist = 2, doors = { { 'v_ilev_gtdoor', 478.400, -1019.580, 27.650 } } },
+    { id = 'ng_mrpd_33', label = 'Hundegård K9', locked = true, dist = 2, doors = { { 'v_ilev_gtdoor', 482.775, -1019.580, 27.650 } } },
+}

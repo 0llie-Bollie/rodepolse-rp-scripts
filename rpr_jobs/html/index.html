@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Dispatch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: 'Segoe UI', Arial, sans-serif; color: #eef1f6; overflow: hidden; }
+  #dp { display: none; position: absolute; right: 30px; top: 50%; transform: translateY(-50%); width: 440px; max-height: 78vh;
+    background: rgba(12, 14, 20, 0.96); border-radius: 16px; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: linear-gradient(90deg, #7a0f1f, #c8102e); }
+  header img { width: 34px; height: 34px; border-radius: 50%; }
+  header h1 { font-size: 17px; font-weight: 800; } header small { display: block; font-size: 11.5px; opacity: .8; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 8px; }
+  .x { margin-left: auto; background: rgba(0,0,0,.25); padding: 5px 11px; font-weight: 700; font-size: 13px; }
+  .filters { display: flex; gap: 6px; padding: 10px 14px 0; flex-wrap: wrap; }
+  .filters button { padding: 5px 11px; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.07); }
+  .filters button.on { background: #c8102e; }
+  #list { overflow-y: auto; padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .a { border-radius: 12px; padding: 11px 12px; background: rgba(255,255,255,.04); border-left: 4px solid #888; }
+  .a.police { border-color: #3d7bff; } .a.emergency { border-color: #ff4d5e; } .a.repair { border-color: #ffb020; } .a.taxi { border-color: #ffd84d; }
+  .top { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: .8; }
+  .tag { font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.1); }
+  .top .d { margin-left: auto; }
+  .msg { font-size: 14px; font-weight: 600; margin: 6px 0 4px; word-break: break-word; }
+  .where { font-size: 12px; opacity: .65; }
+  .resp { font-size: 12px; color: #6fe3a3; margin-top: 5px; }
+  .row { display: flex; gap: 6px; margin-top: 9px; }
+  .row button { flex: 1; padding: 7px; font-weight: 700; font-size: 13px; background: rgba(255,255,255,.08); }
+  .row .go { background: #c8102e; }
+  .row button:hover { filter: brightness(1.2); }
+  .empty { opacity: .55; font-size: 13px; text-align: center; padding: 26px 0; }
+  footer { padding: 8px 14px 11px; font-size: 11.5px; opacity: .5; border-top: 1px solid rgba(255,255,255,.06); }
+</style>
+</head>
+<body>
+<div id="dp">
+  <header><img src="logo.png" alt=""><div><h1>Dispatch</h1><small id="sub">Seneste alarmer</small></div><button class="x" id="close">Luk (Esc)</button></header>
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+  <footer>F7 åbner · Esc lukker · listen opdaterer sig selv, når der kommer nye alarmer</footer>
+</div>
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const res = () => (typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'rpr_jobs');
+  const post = (n, b) => fetch(`https://${res()}/${n}`, { method: 'POST', body: JSON.stringify(b || {}) }).catch(() => {});
+  const $ = id => document.getElementById(id);
+  let list = [], names = {}, filter = 'all';
+  const km = d => d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : d + ' m';
+  function render() {
+    const services = [...new Set(list.map(a => a.service))];
+    if (filter !== 'all' && !services.includes(filter)) filter = 'all';
+    $('filters').innerHTML = services.length > 1 ? ['all', ...services].map(s => `<button data-f="${esc(s)}" class="${s === filter ? 'on' : ''}">${s === 'all' ? 'Alle' : esc(names[s] || s)}</button>`).join('') : '';
+    const shown = list.filter(a => filter === 'all' || a.service === filter);
+    $('sub').textContent = `${list.length} alarm${list.length === 1 ? '' : 'er'}`;
+    $('list').innerHTML = shown.length ? shown.map(a => `
+      <div class="a ${esc(a.service)}">
+        <div class="top"><span class="tag">${esc(names[a.service] || a.service)}</span><span>kl. ${esc(a.t)}</span><span class="d">${typeof a.dist === 'number' ? km(a.dist) : ''}</span></div>
+        <div class="msg">${esc(a.msg)}</div>
+        <div class="where">📍 ${esc([a.street, a.zone].filter(Boolean).join(', ') || 'Ukendt sted')}</div>
+        ${a.resp && a.resp.length ? `<div class="resp">🚓 ${a.resp.map(esc).join(', ')} kører</div>` : ''}
+        <div class="row"><button class="go" data-r="${Number(a.id)}">Jeg kører</button><button data-g="${Number(a.id)}">Sæt GPS</button></div>
+      </div>`).join('') : '<div class="empty">Ingen alarmer lige nu. 👌</div>';
+  }
+  const byId = id => list.find(a => a.id === id);
+  $('filters').addEventListener('click', e => { if (e.target.dataset.f) { filter = e.target.dataset.f; render(); } });
+  $('list').addEventListener('click', e => {
+    const r = e.target.dataset.r, g = e.target.dataset.g;
+    const a = byId(Number(r || g));
+    if (!a) return;
+    if (r) post('dpRespond', { id: a.id, x: a.x, y: a.y }); else post('dpGps', { x: a.x, y: a.y });
+  });
+  function hide() { $('dp').style.display = 'none'; }
+  $('close').onclick = () => { hide(); post('dpClose'); };
+  document.addEventListener('keyup', e => { if (e.key === 'Escape') { hide(); post('dpClose'); } });
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    if (m.action === 'dpClose') return hide();
+    if (m.action !== 'dpData') return;
+    list = Array.isArray(m.list) ? m.list : []; names = m.names || {};
+    $('dp').style.display = 'flex';
+    render();
+  });
+</script>
+</body>
+</html>

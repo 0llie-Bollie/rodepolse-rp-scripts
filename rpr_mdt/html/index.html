@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>MDT</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: 'Segoe UI', Arial, sans-serif; color: #e9eef5; overflow: hidden; }
+  #app { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 1000px; height: 620px;
+    background: rgba(10, 14, 22, 0.97); border-radius: 16px; border: 1px solid rgba(80, 140, 255, 0.45);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6); overflow: hidden; grid-template-rows: auto 1fr; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: linear-gradient(90deg, #0b2a5c, #1450b8); }
+  header img { width: 38px; height: 38px; border-radius: 50%; }
+  header h1 { font-size: 18px; font-weight: 800; } header small { opacity: .8; font-size: 12.5px; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 8px; }
+  .x { margin-left: auto; background: rgba(0,0,0,.25); padding: 6px 12px; font-weight: 700; }
+  main { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+  section { padding: 16px 20px; overflow-y: auto; min-height: 0; }
+  aside { border-left: 1px solid rgba(255,255,255,.07); padding: 16px; overflow-y: auto; min-height: 0; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .6px; opacity: .7; margin-bottom: 10px; }
+  .search { display: flex; gap: 8px; margin-bottom: 16px; }
+  input, textarea { font: inherit; color: inherit; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 9px 11px; outline: none; }
+  input:focus, textarea:focus { border-color: #4f8dff; }
+  .search input { flex: 1; }
+  .btn { padding: 9px 14px; background: #1f5fd1; font-weight: 700; } .btn:hover { background: #2b70ea; }
+  .btn.red { background: #b81d2c; } .btn.red:hover { background: #d42737; }
+  .btn.grey { background: rgba(255,255,255,.1); }
+  .card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 16px; }
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .avatar { width: 54px; height: 54px; border-radius: 12px; background: rgba(79,141,255,.2); display: grid; place-items: center; font-size: 26px; }
+  .pname { font-size: 20px; font-weight: 800; } .pid { opacity: .6; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .f { background: rgba(255,255,255,.04); border-radius: 8px; padding: 8px 10px; } .f span { display: block; font-size: 11px; opacity: .55; } .f b { font-size: 14px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-right: 6px; }
+  .ok { background: rgba(47,179,107,.2); color: #6fe3a3; } .no { background: rgba(255,255,255,.08); color: #aab3c0; }
+  .want { background: #b81d2c; color: #fff; padding: 10px 12px; border-radius: 10px; margin: 10px 0; font-weight: 700; }
+  .recs { margin-top: 12px; } .rec { font-size: 13px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .row { display: flex; gap: 8px; margin-top: 10px; } .row input { flex: 1; }
+  .w { padding: 10px; border-radius: 10px; background: rgba(184,29,44,.12); border: 1px solid rgba(184,29,44,.35); margin-bottom: 8px; font-size: 13px; }
+  .w b { font-size: 14px; } .w .meta { opacity: .6; font-size: 11.5px; margin-top: 3px; }
+  .w .go { float: right; font-size: 12px; padding: 3px 8px; background: rgba(255,255,255,.1); }
+  .empty { opacity: .55; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header><img src="logo.png" alt=""><div><h1>Politiets MDT</h1><small id="officer"></small></div><button class="x" id="closeBtn">Luk (Esc)</button></header>
+  <main>
+    <section>
+      <div class="search"><input id="q" placeholder="Slå op på spiller-ID (det over hovedet med pil ned)" inputmode="numeric" maxlength="6"><button class="btn" id="look">Slå op</button></div>
+      <div id="person"><div class="empty">Skriv et ID for at slå en person op.</div></div>
+    </section>
+    <aside><h2>🚨 Efterlyste</h2><div id="wanted"></div></aside>
+  </main>
+</div>
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const strip = s => String(s ?? '').replace(/<[^>]*>/g, '');
+  const res = () => (typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'rpr_mdt');
+  const post = (n, b) => fetch(`https://${res()}/${n}`, { method: 'POST', body: JSON.stringify(b || {}) }).catch(() => {});
+  const $ = id => document.getElementById(id);
+  let current = null;
+  function lookup(id) { id = parseInt(id, 10); if (id > 0) { $('q').value = id; post('lookup', { id }); } }
+  $('look').onclick = () => lookup($('q').value);
+  $('q').addEventListener('input', () => { $('q').value = $('q').value.replace(/\D/g, ''); });
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') lookup($('q').value); });
+  function renderPerson(p) {
+    current = p || null;
+    if (p === false) { $('person').innerHTML = '<div class="empty">Ingen spiller med det ID i byen.</div>'; return; }
+    if (!p) return;
+    const f = (l, v) => `<div class="f"><span>${l}</span><b>${esc(v ?? '–')}</b></div>`;
+    $('person').innerHTML = `<div class="card">
+      <div class="top"><div class="avatar">👤</div><div><div class="pname">${esc(p.name)}</div><div class="pid">ID ${Number(p.id)}</div></div></div>
+      <div class="grid">${f('Alder', p.age ? p.age + ' år' : null)}${f('Højde', p.height ? p.height + ' cm' : null)}${f('Reg.nr.', p.reg)}${f('Telefon', p.phone)}</div>
+      <span class="badge ${p.license ? 'ok' : 'no'}">${p.license ? '✔' : '✖'} Kørekort</span><span class="badge ${p.gun ? 'ok' : 'no'}">${p.gun ? '✔' : '✖'} Våbentilladelse</span>
+      ${p.wanted ? `<div class="want">🚨 EFTERLYST: ${esc(p.wanted)}</div><button class="btn grey" id="unwant">Fjern efterlysning</button>`
+        : `<div class="row"><input id="reason" placeholder="Grund til efterlysning" maxlength="80"><button class="btn red" id="want">Efterlys</button></div>`}
+      <div class="recs"><h2 style="margin-top:14px">📁 Strafferegister</h2>
+        ${p.records.length ? p.records.slice().reverse().map(r => `<div class="rec">${esc(strip(r))}</div>`).join('') : '<div class="empty">Ingen anmærkninger.</div>'}
+        <div class="row"><input id="rec" placeholder="Ny anmærkning, fx bøde for for høj fart" maxlength="160"><button class="btn" id="addrec">Tilføj</button></div></div></div>`;
+    const id = p.id;
+    if ($('want')) $('want').onclick = () => { const r = $('reason').value.trim(); if (r) post('wanted', { action: 'add', id, reason: r }); };
+    if ($('unwant')) $('unwant').onclick = () => post('wanted', { action: 'remove', id });
+    $('addrec').onclick = () => { const t = $('rec').value.trim(); if (t) { post('record', { id, text: t }); $('rec').value = ''; setTimeout(() => post('lookup', { id }), 400); } };
+  }
+  function renderWanted(list) {
+    $('wanted').innerHTML = list && list.length ? list.map(w => `<div class="w">${w.id ? `<button class="go" data-id="${Number(w.id)}">Slå op</button>` : ''}
+      <b>${esc(w.name)}</b><div>${esc(w.reason)}</div><div class="meta">${esc(w.by)} · ${esc(w.time)} · ${w.id ? 'i byen (ID ' + Number(w.id) + ')' : 'ikke i byen'}</div></div>`).join('')
+      : '<div class="empty">Ingen er efterlyst.</div>';
+  }
+  $('wanted').addEventListener('click', e => { if (e.target.dataset.id) lookup(e.target.dataset.id); });
+  function hide() { $('app').style.display = 'none'; current = null; $('person').innerHTML = '<div class="empty">Skriv et ID for at slå en person op.</div>'; $('q').value = ''; }
+  $('closeBtn').onclick = () => { hide(); post('close'); };
+  document.addEventListener('keyup', e => { if (e.key === 'Escape') { hide(); post('close'); } });
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    if (m.action === 'close') return hide();
+    if (m.action !== 'data' || !m.data) return;
+    const d = m.data;
+    if (d.open) { $('app').style.display = 'grid'; if (d.officer) $('officer').textContent = 'Betjent: ' + d.officer; }
+    if ('person' in d) renderPerson(d.person);
+    if (d.wanted) renderWanted(d.wanted);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+*.bak
+*.log
+mirror.json
+.env
+server.cfg
+rpr_svend/

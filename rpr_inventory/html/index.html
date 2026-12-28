@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Inventar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Røde Pølse RP: F2 i samme stil som ox_inventory (GPL-3.0, CommunityOx). Bagved kører vRP's eget inventar. -->
+<div id="inv" class="inventory-wrapper hidden">
+  <div class="inventory-grid-wrapper" id="left">
+    <div>
+      <div class="inventory-grid-header-wrapper"><p id="pname">Inventar</p><p id="pweight"></p></div>
+      <div class="weight-bar"><div id="pbar"></div></div>
+    </div>
+    <div class="inventory-grid-container" id="pgrid"></div>
+  </div>
+
+  <div class="inventory-control">
+    <div class="inventory-control-wrapper">
+      <input class="inventory-control-input" id="amount" type="number" min="0" value="0" title="Antal (0 = alle)">
+      <button class="inventory-control-button" id="b-use">Brug</button>
+      <button class="inventory-control-button" id="b-give">Giv</button>
+      <button class="inventory-control-button" id="b-close">Luk</button>
+    </div>
+  </div>
+
+  <div class="inventory-grid-wrapper" id="right">
+    <div>
+      <div class="inventory-grid-header-wrapper"><p id="gtitle">Jorden</p><p id="gweight"></p></div>
+      <div class="weight-bar"><div id="gbar"></div></div>
+    </div>
+    <div class="inventory-grid-container" id="ggrid"></div>
+  </div>
+
+  <button class="useful-controls-button" id="b-info" title="Nyttige taster">
+    <svg xmlns="http://www.w3.org/2000/svg" height="2em" viewBox="0 0 524 524"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>
+  </button>
+</div>
+
+<div id="dialog-overlay" class="useful-controls-dialog-overlay hidden">
+  <div class="useful-controls-dialog">
+    <div class="useful-controls-dialog-title"><p>Nyttige taster</p><div class="useful-controls-dialog-close" id="d-close">✕</div></div>
+    <div class="useful-controls-content-wrapper">
+      <p><kbd>Træk</kbd> en ting til en plads for at flytte den. Slip på samme slags ting for at samle dem, på noget andet for at bytte.</p>
+      <div class="divider"></div>
+      <p><kbd>Træk</kbd> over i højre side for at lægge fra dig, og tilbage for at tage.</p>
+      <div class="divider"></div>
+      <p><kbd>Træk</kbd> til BRUG eller GIV, eller <kbd>højreklik</kbd> for en menu.</p>
+      <div class="divider"></div>
+      <p><kbd>Shift</kbd> + træk deler stakken i to (også til en tom plads hos dig selv). Skriv et antal i feltet og træk for at flytte præcis så mange.</p>
+      <div class="divider"></div>
+      <p><kbd>Ctrl</kbd> + klik flytter straks over i den anden side (køber / laver i butik og crafting). <kbd>Alt</kbd> + klik bruger tingen.</p>
+      <div class="divider"></div>
+      <p><kbd>1</kbd>–<kbd>5</kbd> bruger tingen på plads 1–5. Antal <kbd>0</kbd> = alle.</p>
+    </div>
+  </div>
+</div>
+
+<div id="tooltip" class="tooltip-wrapper hidden"></div>
+<div id="ctx" class="context-menu-list hidden"></div>
+<div id="ghost" class="item-drag-preview hidden"></div>
+<div id="hotbar" class="hotbar-container hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

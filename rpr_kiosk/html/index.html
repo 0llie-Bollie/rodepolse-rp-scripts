@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Kiosk</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: 'Segoe UI', Arial, sans-serif; color: #f3ecea; overflow: hidden; user-select: none; }
+  #kiosk { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 860px; height: 540px; background: rgba(18, 12, 12, 0.96); border-radius: 16px;
+    border: 1px solid rgba(200, 16, 46, 0.55); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); overflow: hidden;
+    display: none; grid-template-rows: auto 1fr; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: linear-gradient(90deg, #8f0b21, #c8102e); }
+  header img { width: 40px; height: 40px; border-radius: 50%; }
+  header h1 { font-size: 19px; font-weight: 800; }
+  header small { opacity: .8; font-size: 12.5px; margin-left: 4px; }
+  header button { margin-left: auto; }
+  main { display: grid; grid-template-columns: 1fr 280px; min-height: 0; }
+  #items { padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; overflow-y: auto; align-content: start; }
+  .item { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 12px;
+    cursor: pointer; transition: transform .1s, border-color .1s; display: flex; flex-direction: column; gap: 4px; }
+  .item:hover { border-color: rgba(255, 80, 100, .7); transform: translateY(-1px); }
+  .item .ico { height: 64px; display: grid; place-items: center; background: rgba(0,0,0,.25); border-radius: 9px; margin-bottom: 4px; }
+  .qn { width: 54px; text-align: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #fff; border-radius: 6px; font: inherit; font-weight: 800; padding: 3px 2px; }
+  .qn::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .item .ico img { max-width: 58px; max-height: 58px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,.5)); }
+  .item .ico.letter { font-size: 26px; font-weight: 900; color: #ff6b7f; }
+  .line .ti { width: 26px; height: 26px; object-fit: contain; }
+  .item .name { font-weight: 700; font-size: 14.5px; }
+  .item .desc { font-size: 11.5px; opacity: .6; min-height: 28px; }
+  .item .price { color: #ff6b7f; font-weight: 800; font-size: 14px; }
+  aside { border-left: 1px solid rgba(255,255,255,.07); display: flex; flex-direction: column; min-height: 0; }
+  aside h2 { font-size: 15px; padding: 14px 16px 8px; }
+  #cart { flex: 1; overflow-y: auto; padding: 0 12px; }
+  .line { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 13.5px; }
+  .line .n { flex: 1; }
+  .qty { display: flex; align-items: center; gap: 4px; }
+  .qty b { min-width: 20px; text-align: center; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 8px; }
+  .sm { width: 24px; height: 24px; background: rgba(255,255,255,.08); font-weight: 800; }
+  .sm:hover { background: rgba(255,255,255,.16); }
+  .empty { opacity: .5; font-size: 13px; padding: 8px 4px; }
+  .sum { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.07); }
+  .sum .tot { display: flex; justify-content: space-between; font-weight: 800; font-size: 17px; margin-bottom: 10px; }
+  .pay { width: 100%; padding: 11px; background: #c8102e; font-weight: 800; font-size: 15px; }
+  .pay:hover { background: #e01a3a; } .pay:disabled { background: #4a3336; cursor: default; }
+  .x { background: rgba(0,0,0,.25); padding: 6px 12px; font-weight: 700; }
+  .hint { font-size: 11px; opacity: .5; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="kiosk">
+  <header><img src="logo.png" alt=""><h1 id="title">Kiosk</h1><small>Kontanter eller bank</small><button class="x" id="closeBtn">Luk (Esc)</button></header>
+  <main>
+    <div id="items"></div>
+    <aside>
+      <h2>Kurv</h2>
+      <div id="cart"></div>
+      <div class="sum"><div class="tot"><span>I alt</span><span id="total">0 kr.</span></div>
+        <button class="pay" id="payBtn" disabled>Betal</button><div class="hint">Klik på en vare for at lægge den i kurven</div></div>
+    </aside>
+  </main>
+</div>
+<script>
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const strip = s => String(s || '').replace(/<[^>]*>/g, '');
+  const kr = n => n.toLocaleString('da-DK') + ' kr.';
+  const IMG = 'https://cfx-nui-rpr_inventory/html/img/';
+  const okImg = s => typeof s === 'string' && /^[a-z0-9_-]+$/i.test(s);
+  const iconFor = it => okImg(it.img)
+    ? `<span class="ico"><img src="${IMG}${it.img}.webp" alt="" onerror="this.parentNode.classList.add('letter');this.parentNode.textContent='${esc(strip(it.name).charAt(0) || '?')}'"></span>`
+    : `<span class="ico letter">${esc(strip(it.name).charAt(0) || '?')}</span>`;
+  let items = [], cart = {};
+  const post = (name, body) => fetch(`https://${GetParentResourceName()}/${name}`, { method: 'POST', body: JSON.stringify(body || {}) }).catch(() => {});
+  window.GetParentResourceName = window.GetParentResourceName || (() => 'rpr_kiosk');
+
+  function renderItems() {
+    document.getElementById('items').innerHTML = items.map((it, i) =>
+      `<div class="item" data-i="${i}">${iconFor(it)}<span class="name">${esc(strip(it.name))}</span>
+       <span class="desc">${esc(strip(it.desc))}</span><span class="price">${kr(Number(it.price))}</span></div>`).join('');
+  }
+  function render() {
+    const lines = Object.entries(cart).filter(([, n]) => n > 0);
+    document.getElementById('cart').innerHTML = lines.length ? lines.map(([id, n]) => {
+      const it = items.find(x => x.id === id);
+      return `<div class="line"><span class="n">${esc(strip(it.name))}</span><span class="qty">
+        <button class="sm" data-dec="${esc(id)}">−</button><input class="qn" type="number" min="0" value="${n}" data-set="${esc(id)}"><button class="sm" data-inc="${esc(id)}">+</button></span></div>`;
+    }).join('') : '<div class="empty">Kurven er tom.</div>';
+    const total = lines.reduce((s, [id, n]) => s + items.find(x => x.id === id).price * n, 0);
+    document.getElementById('total').textContent = kr(total);
+    document.getElementById('payBtn').disabled = total === 0;
+  }
+  const set = (id, n) => { cart[id] = Math.max(0, Math.min(100000, Math.floor(n) || 0)); if (!cart[id]) delete cart[id]; render(); };
+  const add = (id, d) => set(id, (cart[id] || 0) + d);
+  document.getElementById('items').addEventListener('click', e => { const el = e.target.closest('.item'); if (el) add(items[+el.dataset.i].id, 1); });
+  document.getElementById('cart').addEventListener('click', e => {
+    if (e.target.dataset.inc) add(e.target.dataset.inc, 1);
+    if (e.target.dataset.dec) add(e.target.dataset.dec, -1);
+  });
+  document.getElementById('cart').addEventListener('change', e => { if (e.target.dataset.set) set(e.target.dataset.set, +e.target.value); });
+  function hide() { document.getElementById('kiosk').style.display = 'none'; }
+  function closeUI() { hide(); post('close'); }
+  document.getElementById('closeBtn').onclick = closeUI;
+  document.addEventListener('keyup', e => { if (e.key === 'Escape') closeUI(); });
+  document.getElementById('payBtn').onclick = () => { document.getElementById('payBtn').disabled = true; post('buy', { cart }); };
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    if (m.action === 'open') {
+      items = Array.isArray(m.items) ? m.items : []; cart = {};
+      document.getElementById('title').textContent = m.title || 'Kiosk';
+      document.getElementById('kiosk').style.display = 'grid'; renderItems(); render();
+    } else if (m.action === 'done') { cart = {}; render(); }
+    else if (m.action === 'close') hide();
+  });
+</script>
+</body>
+</html>

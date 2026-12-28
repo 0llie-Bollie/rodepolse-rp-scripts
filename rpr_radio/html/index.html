@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="badge" class="hidden">📻 <b id="bCh">0</b> <span id="bLab"></span></div>
+
+<div id="radio" class="hidden">
+  <div class="antenna"></div>
+  <div class="body">
+    <header>
+      <img src="logo.png" alt="">
+      <div><b>RØDE PØLSE</b><small>RADIO</small></div>
+      <span id="led" class="led"></span>
+    </header>
+
+    <div class="screen">
+      <small id="status">Slukket</small>
+      <div class="big"><span id="ch">--</span></div>
+      <small id="label">Vælg en kanal</small>
+    </div>
+
+    <div class="row">
+      <input id="input" type="number" min="1" max="500" placeholder="Kanal 1-500" autocomplete="off">
+      <button id="go" class="go">Tilslut</button>
+    </div>
+
+    <div class="quick" id="quick"></div>
+
+    <div class="vol">
+      <button id="vDown">−</button>
+      <div class="bar"><i id="vBar"></i></div>
+      <button id="vUp">+</button>
+      <span id="vNum">30</span>
+    </div>
+
+    <button id="off" class="off">Sluk radio</button>
+
+    <footer><kbd>Alt</kbd> tal · <kbd>J</kbd>/<kbd>ESC</kbd> luk</footer>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

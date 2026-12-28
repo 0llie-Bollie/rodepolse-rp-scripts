@@ -1,0 +1,57 @@
+:root {
+  --red: #d7262e;
+  --red-dark: #7a0f14;
+  --bg: rgba(14, 6, 8, 0.92);
+  --card: rgba(40, 14, 18, 0.9);
+  --text: #fff3ee;
+  --muted: #d6b3ad;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: "Segoe UI", Arial, sans-serif; color: var(--text); background: transparent; overflow: hidden; }
+.hidden { display: none !important; }
+
+#app {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  background: radial-gradient(ellipse at center, rgba(120, 16, 22, 0.55), var(--bg) 70%);
+}
+header { text-align: center; }
+.brand { letter-spacing: 6px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.brand span { color: var(--red); }
+h1 { margin: 6px 0 4px; font-size: 40px; }
+#sub { margin: 0; color: var(--muted); }
+
+#slots { display: flex; gap: 22px; }
+.slot {
+  width: 250px; min-height: 300px; border-radius: 16px; padding: 22px; background: var(--card);
+  border: 2px solid rgba(215, 38, 46, 0.35); display: flex; flex-direction: column; gap: 10px;
+  transition: transform .15s, border-color .15s;
+}
+.slot:hover { transform: translateY(-4px); border-color: var(--red); }
+.slot .num { color: var(--muted); font-size: 12px; letter-spacing: 3px; }
+.slot .name { font-size: 24px; font-weight: 700; line-height: 1.15; word-break: break-word; }
+.slot .info { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.slot .tag { align-self: flex-start; background: var(--red); border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+.slot .grow { flex: 1; }
+.slot.empty { align-items: center; justify-content: center; border-style: dashed; cursor: pointer; color: var(--muted); }
+.slot.empty .plus { font-size: 64px; line-height: 1; color: var(--red); }
+
+button {
+  border: 0; border-radius: 10px; padding: 12px 16px; font-size: 16px; font-weight: 700; cursor: pointer;
+  background: var(--red); color: white;
+}
+button:hover { filter: brightness(1.15); }
+button.ghost { background: transparent; border: 1px solid var(--muted); color: var(--muted); }
+button.small { padding: 6px 10px; font-size: 13px; }
+button.danger { background: var(--red-dark); }
+
+#form { width: 560px; background: var(--card); border-radius: 16px; padding: 26px; border: 2px solid var(--red); }
+#form h2 { margin: 0 0 16px; }
+.row { display: flex; gap: 16px; margin-bottom: 14px; }
+label { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+label b { color: var(--text); }
+input { font-size: 17px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.35); color: var(--text); }
+input[type=range] { padding: 0; accent-color: var(--red); height: 42px; }
+.hint { color: var(--muted); font-size: 13px; margin: 4px 0 16px; }
+.actions { display: flex; justify-content: space-between; }
+
+#error { position: fixed; bottom: 40px; background: var(--red-dark); padding: 12px 20px; border-radius: 10px; font-weight: 600; }

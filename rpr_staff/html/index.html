@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="menu" class="hidden">
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="">
+      <div><b>RØDE PØLSE</b><small>ROLEPLAY · EST. 2026</small></div>
+      <span class="badge" id="rank">Staff</span>
+    </div>
+    <div class="kicker">STAFF-PANEL</div>
+    <h1>Hej, <span id="me">staff</span></h1>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="players" class="on">Spillere</button>
+    <button data-tab="self">Mig selv</button>
+    <button data-tab="calls">Tilkald <span class="n" id="callN"></span></button>
+    <button data-tab="server">Server</button>
+    <button data-tab="perms" id="permTab" class="hidden">Rettigheder</button>
+  </nav>
+
+  <section class="page hidden" id="p-calls">
+    <div class="list" id="calls"></div>
+  </section>
+
+  <section class="page" id="p-players">
+    <input id="search" class="field" placeholder="Søg på ID eller navn…" autocomplete="off">
+    <div class="list" id="players"></div>
+  </section>
+
+  <section class="page hidden" id="p-self">
+    <div class="list">
+      <div class="card"><div class="top"><b>Bevægelse</b></div>
+        <div class="grid">
+          <button class="act" data-a="noclip">🕊️ Noclip</button>
+          <button class="act" data-a="waypoint">📍 Til waypoint</button>
+          <button class="act" data-a="heal" data-me="1">❤️ Heal mig</button>
+          <button class="act" data-a="revive" data-me="1">💉 Genopliv mig</button>
+        </div>
+      </div>
+      <div class="card"><div class="top"><b>vRP-menuer</b></div>
+        <div class="grid">
+          <button class="act" data-vrp="main">📋 Spillermenu</button>
+          <button class="act" data-vrp="admin" data-need="vrpadmin">🛠️ vRP admin</button>
+        </div>
+      </div>
+      <div class="card" id="spawnCard"><div class="top"><b>Spawn</b><span class="lock">Går i dit F2-inventar</span></div>
+        <div class="srow" data-spawn="weapon"><div class="lab">Våben</div><div class="row">
+          <select id="wSel" class="field"></select><input id="wAmmo" class="field small" type="number" min="0" max="1000" value="250" title="Skud">
+          <button class="go" id="wGo">Spawn</button></div></div>
+        <div class="srow" data-spawn="item"><div class="lab">Ting</div><div class="row">
+          <input id="iSel" class="field" list="iList" placeholder="Søg, fx vand eller medkit" autocomplete="off"><datalist id="iList"></datalist>
+          <input id="iAmt" class="field small" type="number" min="1" max="100" value="1" title="Antal">
+          <button class="go" id="iGo">Spawn</button></div></div>
+        <div class="srow" data-spawn="car"><div class="lab">Bil</div><div class="row">
+          <input id="car" class="field" placeholder="Bilnavn, fx adder"><button class="go" id="carGo">Spawn</button></div></div>
+        <div class="srow" data-spawn="money"><div class="lab">Kontanter til dig selv</div><div class="row">
+          <input id="selfMoney" class="field" type="number" min="1" placeholder="Beløb i kr."><button class="go" id="mGo">Giv</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page hidden" id="p-server">
+    <div class="list">
+      <div class="card" data-need="announce"><div class="top"><b>Besked til alle</b><span class="lock">Rettighed</span></div>
+        <textarea id="ann" class="field" maxlength="200" placeholder="Skriv en besked, alle på serveren kan se…"></textarea>
+        <button class="go wide" id="annGo">📢 Send besked</button>
+      </div>
+      <div class="card"><div class="top"><b>Ranks</b></div>
+        <div class="ranks"><div><i>★</i><b>Ejer</b><span>Kan alt. Bestemmer under Rettigheder, hvad Support, Moderator og Admin må.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page hidden" id="p-perms">
+    <div class="list"><div class="card"><div class="top"><b>Hvad må hver rank?</b><span class="lock">Kun ejer</span></div>
+      <div class="permgrid" id="permgrid"></div>
+      <div class="permnote" id="permnote"></div></div></div>
+  </section>
+
+  <footer>
+    <div><kbd>F9</kbd><kbd>ESC</kbd><span>Luk</span></div>
+    <button id="refresh">↻ Opdatér</button>
+    <div><span id="count">0 online</span></div>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

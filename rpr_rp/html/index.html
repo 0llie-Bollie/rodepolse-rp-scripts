@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Scoreboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: 'Segoe UI', Arial, sans-serif; color: #f3ecea; overflow: hidden; }
+  #board { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 460px; max-height: 78vh; background: rgba(18, 12, 12, 0.94); border-radius: 14px;
+    border: 1px solid rgba(200, 16, 46, 0.55); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); overflow: hidden; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: linear-gradient(90deg, #8f0b21, #c8102e); }
+  header img { width: 40px; height: 40px; border-radius: 50%; }
+  header h1 { font-size: 18px; font-weight: 800; letter-spacing: .3px; }
+  header .count { margin-left: auto; font-size: 14px; font-weight: 700; background: rgba(0,0,0,.28); padding: 4px 10px; border-radius: 99px; }
+  .jobs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .job { font-size: 12.5px; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,.06); }
+  .job b { color: #ff6b7f; margin-left: 4px; }
+  ul { list-style: none; overflow-y: auto; max-height: calc(78vh - 140px); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+  li { min-width: 46px; text-align: center; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.06); color: #ff6b7f; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+  footer { padding: 8px 18px 12px; font-size: 11.5px; color: rgba(243,236,234,.5); }
+  #coma { display: none; position: absolute; left: 50%; bottom: 14vh; transform: translateX(-50%); text-align: center; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.9); }
+  #coma h2 { font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #ff5a6e; }
+  #coma .t { font-size: 46px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 4px 0 8px; }
+  #coma p { font-size: 15px; margin-top: 6px; } #coma kbd { background: rgba(200,16,46,.85); border-radius: 6px; padding: 2px 8px; font-family: inherit; font-weight: 800; }
+  #coma .dim { opacity: .6; }
+  #idc { display: none; position: absolute; left: 40px; bottom: 26vh; width: 420px; border-radius: 16px; overflow: hidden; color: #1b1b1f;
+    background: linear-gradient(135deg, #fdf7f2, #f1e6dc); box-shadow: 0 16px 40px rgba(0,0,0,.55); font-family: 'Segoe UI', Arial, sans-serif; }
+  #idc .hd { background: linear-gradient(90deg, #8a0f22, #c8102e); color: #fff; padding: 9px 14px; display: flex; align-items: center; gap: 8px; }
+  #idc .hd img { width: 26px; height: 26px; border-radius: 50%; } #idc .hd b { font-size: 13px; letter-spacing: 2px; } #idc .hd span { margin-left: auto; font-size: 11px; opacity: .85; }
+  #idc .bd { display: flex; gap: 14px; padding: 14px; }
+  #idc .ph { width: 104px; height: 128px; border-radius: 10px; background: #d9cfc6 center/cover no-repeat; flex: none; display: grid; place-items: center; font-size: 46px; }
+  #idc .f { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; align-content: start; flex: 1; }
+  #idc .f div span { display: block; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: #8a7a70; } #idc .f div b { font-size: 14px; }
+  #idc .f .wide { grid-column: span 2; } #idc .f .nm b { font-size: 18px; }
+  #idc .w { background: #c8102e; color: #fff; font-weight: 800; padding: 7px 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="board">
+  <header><img src="logo.png" alt=""><h1>Røde Pølse RP</h1><span class="count" id="count"></span></header>
+  <div class="jobs" id="jobs"></div>
+  <ul id="list"></ul>
+  <footer>Hold Home nede · spillernes ID'er (det samme som over hovedet med pil ned)</footer>
+</div>
+<div id="coma"><h2>DU ER BEVIDSTLØS</h2><div class="t" id="comaT">10:00</div>
+  <p>Vent på EMS. Når tiden er gået, vågner du på hospitalet.</p>
+  <p id="comaSos"></p><p id="comaUp"></p></div>
+<div id="idc"><div class="hd"><img src="logo.png" alt=""><b>ID-KORT</b><span>Røde Pølse RP · Los Santos</span></div>
+  <div class="bd"><div class="ph" id="idPh">👤</div><div class="f" id="idF"></div></div><div class="w" id="idW" style="display:none"></div></div>
+<script>
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    const board = document.getElementById('board');
+    if (m.action === 'hide') { board.style.display = 'none'; return; }
+    if (m.action !== 'show' || !m.data) return;
+    const d = m.data;
+    document.getElementById('count').textContent = `${d.players.length} / ${d.max}`;
+    document.getElementById('jobs').innerHTML = d.jobs.map(j => `<span class="job">${esc(j.label)}<b>${j.n}</b></span>`).join('');
+    document.getElementById('list').innerHTML = d.players.map(p => `<li>${Number(p.id)}</li>`).join('');
+    board.style.display = 'block';
+  });
+  window.addEventListener('message', e => {
+    const m = e.data || {}, c = document.getElementById('coma');
+    if (m.action === 'comaEnd') { c.style.display = 'none'; return; }
+    if (m.action !== 'coma') return;
+    const l = Math.max(0, Number(m.left) || 0);
+    document.getElementById('comaT').textContent = `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}`;
+    document.getElementById('comaSos').innerHTML = m.sos > 0 ? `<span class="dim">Nødsignal sendt · igen om ${Number(m.sos)} sek.</span>` : 'Tryk <kbd>G</kbd> for at sende nødsignal til EMS';
+    document.getElementById('comaUp').innerHTML = m.giveUp ? 'Tryk <kbd>MELLEMRUM</kbd> for at give op og vågne på hospitalet' : '';
+    c.style.display = 'block';
+  });
+  let idTimer;
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    if (m.action !== 'idcard' || !m.card) return;
+    const c = m.card, e2 = s => String(s ?? '–').replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+    const f = (l, v, cls) => `<div class="${cls || ''}"><span>${l}</span><b>${e2(v)}</b></div>`;
+    document.getElementById('idF').innerHTML = f('Navn', c.first + ' ' + c.last, 'wide nm') + f('Alder', c.age ? c.age + ' år' : null) + f('Højde', c.height ? c.height + ' cm' : null) + f('Reg.nr.', c.reg) + f('Telefon', c.phone) + f('Borger-ID', c.id);
+    const ph = document.getElementById('idPh');
+    if (typeof m.photo === 'string' && m.photo.startsWith('https://nui-img/')) { ph.style.backgroundImage = `url("${m.photo}")`; ph.textContent = ''; } else { ph.style.backgroundImage = ''; ph.textContent = '👤'; }
+    const w = document.getElementById('idW');
+    if (c.wanted) { w.textContent = '🚨 EFTERLYST: ' + c.wanted; w.style.display = 'block'; } else w.style.display = 'none';
+    const box = document.getElementById('idc'); box.style.display = 'block';
+    clearTimeout(idTimer); idTimer = setTimeout(() => { box.style.display = 'none'; }, 8000);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Karakterer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+  <header>
+    <div class="brand">RØDE PØLSE <span>RP</span></div>
+    <h1 id="title">Vælg din karakter</h1>
+    <p id="sub">Du har 3 pladser. Vælg en karakter, eller lav en ny.</p>
+  </header>
+
+  <main id="slots"></main>
+
+  <section id="form" class="hidden">
+    <h2>Ny karakter</h2>
+    <div class="row">
+      <label>Fornavn<input id="f-first" maxlength="20" autocomplete="off" placeholder="fx Mads"></label>
+      <label>Efternavn<input id="f-last" maxlength="20" autocomplete="off" placeholder="fx Jensen"></label>
+    </div>
+    <div class="row">
+      <label>Alder<input id="f-age" type="number" value="25"></label>
+      <label>Højde <b id="h-val">180 cm</b><input id="f-height" type="range" value="180"></label>
+    </div>
+    <p class="hint">Navnet er dit RP-navn. Brug ikke dit rigtige navn eller kendte personer.</p>
+    <div class="actions">
+      <button id="f-cancel" class="ghost">Tilbage</button>
+      <button id="f-ok">Opret karakter</button>
+    </div>
+  </section>
+
+  <div id="error" class="hidden"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

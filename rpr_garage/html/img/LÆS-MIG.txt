@@ -1,0 +1,1 @@
+﻿Læg et billede af en bil her som <model>.jpg, .webp eller .png (fx sl63amg22.jpg). Det vises i garagen og hos bilforhandleren. Hold billederne små (ca. 640 px brede).

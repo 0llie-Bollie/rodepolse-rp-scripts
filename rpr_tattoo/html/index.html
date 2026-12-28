@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Tatovør</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: 'Segoe UI', Arial, sans-serif; color: #eef1f6; overflow: hidden; user-select: none; }
+  #box { display: none; position: absolute; right: 30px; top: 50%; transform: translateY(-50%); width: 400px; height: 82vh;
+    background: rgba(12, 14, 20, 0.96); border-radius: 18px; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    flex-direction: column; overflow: hidden; }
+  header { padding: 14px 16px; background: linear-gradient(120deg, #7a0f1f, #c8102e); display: flex; gap: 10px; align-items: center; }
+  header img { width: 36px; height: 36px; border-radius: 50%; } header h1 { font-size: 18px; font-weight: 900; } header small { display: block; font-size: 11.5px; opacity: .8; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 9px; }
+  .x { margin-left: auto; background: rgba(0,0,0,.25); padding: 5px 11px; font-weight: 700; font-size: 13px; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px 0; }
+  .tabs button { padding: 7px 4px; font-size: 12px; font-weight: 800; background: rgba(255,255,255,.07); }
+  .tabs button.on { background: #c8102e; }
+  .turn { display: flex; gap: 6px; padding: 8px 12px 0; } .turn button { flex: 1; padding: 6px; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.06); }
+  #list { flex: 1; overflow-y: auto; padding: 10px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+  .t { padding: 10px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid transparent; text-align: left; font-size: 13px; font-weight: 700; }
+  .t small { display: block; font-size: 10.5px; opacity: .5; font-weight: 600; margin-top: 2px; }
+  .t.on { border-color: #ff4d6d; background: rgba(200,16,46,.2); } .t.own { opacity: .55; }
+  .t.own::after { content: ' ✔'; color: #6fe3a3; }
+  .empty { grid-column: span 2; opacity: .55; text-align: center; padding: 26px 0; font-size: 13px; }
+  footer { padding: 10px 12px 14px; border-top: 1px solid rgba(255,255,255,.07); display: flex; gap: 8px; }
+  footer button { flex: 1; padding: 11px; font-weight: 800; font-size: 14px; background: #c8102e; }
+  footer button.alt { background: rgba(255,255,255,.09); }
+  footer button:disabled { opacity: .35; cursor: default; }
+</style>
+</head>
+<body>
+<div id="box">
+  <header><img src="logo.png" alt=""><div><h1>Tatovør</h1><small id="sub"></small></div><button class="x" id="close">Luk (Esc)</button></header>
+  <div class="tabs" id="tabs"></div>
+  <div class="turn"><button data-t="-1">⟲ Drej</button><button data-t="1">Drej ⟳</button></div>
+  <div id="list"></div>
+  <footer><button id="buy" disabled>Køb</button><button id="rem" class="alt" disabled>Fjern</button></footer>
+</div>
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kr = n => Number(n || 0).toLocaleString('da-DK') + ' kr.';
+  const res = () => (typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'rpr_tattoo');
+  const post = (n, b) => fetch(`https://${res()}/${n}`, { method: 'POST', body: JSON.stringify(b || {}) }).catch(() => {});
+  const $ = id => document.getElementById(id);
+  const ZONES = [['mine', 'Mine'], [0, 'Krop'], [1, 'Hoved'], [2, 'V. arm'], [3, 'H. arm'], [4, 'V. ben'], [5, 'H. ben']];
+  const ZONE_NAME = { 0: 'Krop', 1: 'Hoved', 2: 'Venstre arm', 3: 'Højre arm', 4: 'Venstre ben', 5: 'Højre ben' };
+  let catalog = [], owned = [], zone = 0, sel = null, price = 0, removePrice = 0;
+  const key = t => t.coll + '|' + t.name;
+  const isOwned = t => owned.some(o => o[0] === t.coll && o[1] === t.name);
+
+  function render() {
+    $('tabs').innerHTML = ZONES.map(([z, l]) => `<button data-z="${z}" class="${String(z) === String(zone) ? 'on' : ''}">${l}${z === 'mine' ? ' (' + owned.length + ')' : ''}</button>`).join('');
+    let items;
+    if (zone === 'mine') items = owned.map(o => catalog.find(c => c.coll === o[0] && c.name === o[1]) || { coll: o[0], name: o[1], zone: 0 });
+    else items = catalog.filter(c => c.zone === zone);
+    const nums = {};
+    $('list').innerHTML = items.length ? items.map(t => {
+      nums[t.zone] = (nums[t.zone] || 0) + 1;
+      const n = zone === 'mine' ? ZONE_NAME[t.zone] : 'Design ' + nums[t.zone];
+      return `<button class="t ${sel && key(sel) === key(t) ? 'on' : ''} ${isOwned(t) && zone !== 'mine' ? 'own' : ''}" data-k="${esc(key(t))}">${esc(n)}<small>${esc(t.name)}</small></button>`;
+    }).join('') : `<div class="empty">${zone === 'mine' ? 'Du har ingen tatoveringer endnu.' : 'Ingen tatoveringer her.'}</div>`;
+    const own = sel && isOwned(sel);
+    $('buy').disabled = !sel || own; $('rem').disabled = !own;
+    $('buy').textContent = `Køb (${kr(price)})`; $('rem').textContent = `Fjern (${kr(removePrice)})`;
+    $('sub').textContent = `${catalog.length} designs · du har ${owned.length}`;
+  }
+  function find(k) { const [coll, name] = k.split('|'); return catalog.find(c => c.coll === coll && c.name === name) || { coll, name, zone: 0 }; }
+  $('tabs').addEventListener('click', e => {
+    const z = e.target.dataset.z; if (z === undefined) return;
+    zone = z === 'mine' ? 'mine' : Number(z); sel = null; post('preview', {});
+    if (zone !== 'mine') post('zone', { zone }); render();
+  });
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('.t'); if (!b) return;
+    sel = find(b.dataset.k);
+    post('zone', { zone: sel.zone });
+    if (!isOwned(sel)) post('preview', { coll: sel.coll, name: sel.name }); else post('preview', {});
+    render();
+  });
+  document.querySelector('.turn').addEventListener('click', e => { const d = e.target.dataset.t; if (d) post('turn', { dir: Number(d), zone: sel ? sel.zone : (zone === 'mine' ? 0 : zone) }); });
+  $('buy').onclick = () => { if (sel && !isOwned(sel)) post('buy', { coll: sel.coll, name: sel.name }); };
+  let sure = false;
+  $('rem').onclick = () => {
+    if (!sel || !isOwned(sel)) return;
+    if (!sure) { sure = true; $('rem').textContent = 'Sikker? Klik igen'; setTimeout(() => { sure = false; render(); }, 3000); return; }
+    sure = false; post('remove', { coll: sel.coll, name: sel.name });
+  };
+  function hide() { $('box').style.display = 'none'; sel = null; }
+  $('close').onclick = () => { hide(); post('close'); };
+  document.addEventListener('keyup', e => { if (e.key === 'Escape') { hide(); post('close'); } });
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    if (m.action === 'close') return hide();
+    if (m.action === 'owned') { owned = m.owned || []; render(); return; }
+    if (m.action !== 'open') return;
+    catalog = m.catalog || []; owned = m.owned || []; price = m.price; removePrice = m.remove; zone = 0; sel = null;
+    $('box').style.display = 'flex'; render();
+  });
+</script>
+</body>
+</html>

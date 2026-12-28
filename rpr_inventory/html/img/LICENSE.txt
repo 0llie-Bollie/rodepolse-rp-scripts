@@ -1,0 +1,3 @@
+Ikoner: SwisserDev / fivem-inventory-icons (https://github.com/SwisserDev/fivem-inventory-icons)
+Licens: Creative Commons CC0 1.0 Universal (public domain). Må frit bruges, også kommercielt, uden kreditering.
+https://creativecommons.org/publicdomain/zero/1.0/legalcode

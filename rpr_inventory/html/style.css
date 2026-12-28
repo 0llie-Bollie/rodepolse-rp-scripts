@@ -1,0 +1,106 @@
+/* Røde Pølse RP: F2 i ox_inventory's stil (farver og mål fra ox_inventory/web/src/index.scss, GPL-3.0). */
+:root {
+  --main: #22232c; --text: #c1c2c5; --sec: rgba(12, 12, 12, 0.4); --secHi: #33343F; --secDark: rgba(12, 12, 12, 0.8);
+  --grid: 10.2vh; --gap: 2px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100vh; background: none !important; overflow: hidden !important; user-select: none;
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased; color: #fff; }
+p { margin: 0; padding: 0; }
+::-webkit-scrollbar { display: none; }
+input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; }
+.hidden { display: none !important; }
+button:active { transform: translateY(3px); }
+
+.inventory-wrapper { position: absolute; inset: 0; display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 20px; }
+
+/* midten */
+.inventory-control { display: flex; }
+.inventory-control-wrapper { display: flex; flex-direction: column; gap: 20px; justify-content: center; align-items: center; }
+.inventory-control-input { transition: 200ms; padding: 16px 8px; border-radius: 2.5%; font-family: Roboto, sans-serif; font-size: 16px;
+  text-align: center; outline: none; border: none; color: #fff; background-color: var(--sec); width: 130px; }
+.inventory-control-input:focus-within { background-color: var(--secDark); }
+.inventory-control-button { font-size: 14px; color: #fff; background-color: var(--sec); transition: 200ms; padding: 12px 8px;
+  border-radius: 2.5%; border: none; text-transform: uppercase; font-family: Roboto, sans-serif; width: 100%; font-weight: 500; cursor: pointer; }
+.inventory-control-button:hover, .inventory-control-button.over { background-color: var(--secDark); }
+
+/* gitter */
+.inventory-grid-wrapper { display: flex; flex-direction: column; gap: calc(var(--gap) * 2); }
+.inventory-grid-header-wrapper { display: flex; flex-direction: row; justify-content: space-between; }
+.inventory-grid-header-wrapper p { font-size: 16px; }
+.inventory-grid-container { display: grid; height: calc(5 * (var(--grid) + 0.22vh) + 5 * var(--gap));
+  grid-template-columns: repeat(5, var(--grid)); grid-auto-rows: calc(var(--grid) + 0.22vh); gap: var(--gap); overflow-y: scroll; }
+
+.weight-bar { background: rgba(0, 0, 0, 0.4); border: 1px inset rgba(0, 0, 0, 0.1); height: 0.8vh; border-radius: 5%; overflow: hidden; }
+.weight-bar > div { height: 100%; width: 0; transition: background 0.3s ease, width 0.3s ease; }
+
+/* pladser */
+.inventory-slot { background-color: var(--sec); border-radius: 2.5%; position: relative; color: var(--text);
+  border: 1px inset rgba(0, 0, 0, 0.2); overflow: hidden; }
+.inventory-slot.over { border: 1px dashed rgba(255, 255, 255, 0.4); }
+.inventory-slot.dragging { opacity: 0.4; }
+.inventory-slot .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.inventory-slot .ico img { width: 7vh; height: 7vh; object-fit: contain; image-rendering: -webkit-optimize-contrast; }
+.inventory-slot .ico.letter { font-size: 4vh; font-weight: 700; color: rgba(255, 255, 255, 0.85); font-family: Roboto, sans-serif; }
+.item-slot-wrapper { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 100%; z-index: 1; }
+.item-slot-wrapper p { font-size: 12px; font-family: Roboto, sans-serif; }
+.item-slot-header-wrapper { display: flex; flex-direction: row; justify-content: flex-end; }
+.item-hotslot-header-wrapper { display: flex; flex-direction: row; justify-content: space-between; }
+.item-slot-info-wrapper { display: flex; flex-direction: row; align-self: flex-end; padding: 3px; gap: 3px; }
+.inventory-slot-number { background-color: white; color: black; height: 12px; border-top-left-radius: 0.25vh;
+  border-bottom-right-radius: 0.25vh; padding: 3px; font-size: 12px; line-height: 12px; font-family: Roboto, sans-serif; box-sizing: content-box; }
+.inventory-slot-label-box { background-color: var(--main); color: var(--text); text-align: center;
+  border-bottom-left-radius: 0.25vh; border-bottom-right-radius: 0.25vh; border-top: 1px inset rgba(0, 0, 0, 0.2); }
+.inventory-slot-label-text { text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 2px 3px; font-weight: 400; font-family: Roboto, sans-serif; font-size: 12px; }
+
+/* træk */
+.item-drag-preview { width: 7.7vh; height: 7.7vh; z-index: 20; position: fixed; pointer-events: none; top: 0; left: 0;
+  display: flex; align-items: center; justify-content: center; }
+.item-drag-preview img { width: 7vh; height: 7vh; object-fit: contain; }
+.item-drag-preview .letter { font-size: 4vh; font-weight: 700; font-family: Roboto, sans-serif; }
+
+/* tooltip og højrekliksmenu */
+.tooltip-wrapper { position: fixed; z-index: 30; pointer-events: none; display: flex; background-color: var(--main); width: 200px; padding: 8px;
+  flex-direction: column; color: var(--text); font-family: Roboto, sans-serif; border-radius: 4px; border: 1px inset rgba(0, 0, 0, 0.2); }
+.tooltip-wrapper p { font-size: 12px; font-weight: 400; }
+.tooltip-header-wrapper { display: flex; flex-direction: row; justify-content: space-between; align-items: center; }
+.tooltip-header-wrapper p { font-size: 15px; }
+.tooltip-description { padding-top: 5px; }
+.divider { width: 100%; height: 1px; background-color: rgba(255, 255, 255, 0.12); }
+.tooltip-wrapper .divider { margin-top: 4px; }
+
+.context-menu-list { position: fixed; z-index: 40; min-width: 200px; background-color: var(--main); color: var(--text); padding: 4px;
+  border: 1px inset rgba(0, 0, 0, 0.2); border-radius: 4px; outline: none; display: flex; flex-direction: column; }
+.context-menu-item { padding: 8px; border-radius: 4px; background-color: transparent; outline: none; border: none; color: var(--text);
+  display: flex; justify-content: space-between; align-items: center; font-family: Roboto, sans-serif; font-size: 14px; text-align: left; }
+.context-menu-item:active { transform: none; }
+.context-menu-item:hover { background-color: var(--secHi); cursor: pointer; }
+
+/* nyttige taster */
+.useful-controls-button { position: absolute; bottom: 25px; right: 25px; transition: 200ms; border: none; color: white; width: 52px; height: 52px;
+  display: flex; justify-content: center; align-items: center; fill: white; border-radius: 5%; background-color: var(--sec); cursor: pointer; }
+.useful-controls-button:hover { background-color: var(--secDark); }
+.useful-controls-dialog-overlay { position: absolute; inset: 0; z-index: 50; background-color: rgba(0, 0, 0, 0.5); }
+.useful-controls-dialog { background-color: var(--main); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  color: var(--text); width: 450px; display: flex; flex-direction: column; padding: 16px; border-radius: 4px; gap: 16px; font-family: Roboto, sans-serif; }
+.useful-controls-dialog-title { display: flex; width: 100%; justify-content: space-between; align-items: center; font-size: 18px; }
+.useful-controls-dialog-close { width: 25px; height: 25px; display: flex; justify-content: center; align-items: center; border-radius: 4px; cursor: pointer; }
+.useful-controls-dialog-close:hover { background-color: var(--secHi); }
+.useful-controls-content-wrapper { display: flex; flex-direction: column; gap: 20px; font-size: 14px; }
+kbd { background: var(--secHi); border-radius: 3px; padding: 1px 6px; font-family: Roboto, sans-serif; color: #fff; }
+
+/* hotbar (vises kort, når man trykker 1-5) */
+.hotbar-container { display: flex; align-items: center; gap: 2px; justify-content: center; width: 100%; position: absolute; bottom: 2vh;
+  animation: slideUp 200ms ease; }
+.hotbar-container .inventory-slot { width: var(--grid); height: var(--grid); }
+@keyframes slideUp { from { transform: translateY(200px); } to { transform: translateY(0); } }
+
+/* delte stakke, butik og crafting */
+.inventory-slot.locked { filter: brightness(80%) grayscale(100%); }
+.item-slot-info-wrapper p.price { font-size: 14px; text-shadow: 0.1vh 0.1vh 0 rgba(0, 0, 0, 0.7); color: #fff; }
+.tooltip-ingredients { padding-top: 5px; }
+.tooltip-ingredient { display: flex; flex-direction: row; align-items: center; }
+.tooltip-ingredient img { width: 28px; height: 28px; padding-right: 5px; object-fit: contain; }
+.tooltip-ingredient .miss { color: #e74c3c; }

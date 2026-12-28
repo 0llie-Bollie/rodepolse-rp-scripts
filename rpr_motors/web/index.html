@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><title>Motor</title><link rel="stylesheet" href="style.css"></head>
+<body hidden><main>
+<header><div><small><i></i> RØDE PØLSE RP &nbsp; / &nbsp; MOTOR</small><h1></h1></div><button id="close">Luk &nbsp; Esc</button></header>
+<nav hidden><input id="query" type="search" placeholder="Søg på navn eller modelkode" aria-label="Søg"><select id="kind" aria-label="Type"><option>Alle</option><option>Bil</option><option>Motorcykel</option><option>Båd</option></select><span id="count"></span></nav>
+<section id="compare" hidden></section>
+<section id="list"></section>
+<form hidden>
+<label>Størrelse <output id="scale"></output><input type="range" min="80" max="120" step="5" id="size"></label>
+<label>Ekstra kantafstand <output id="margin"></output><input type="range" min="0" max="4" step=".5" id="edge"></label>
+<label><input type="checkbox" id="bank"> Bank</label><label><input type="checkbox" id="cash"> Kontanter</label><label><input type="checkbox" id="speed"> Speedometer</label>
+<footer><button id="reset" type="button">Nulstil valg</button><button class="primary">Gem valg</button></footer>
+</form>
+</main><script src="app.js"></script></body></html>

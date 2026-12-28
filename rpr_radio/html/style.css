@@ -1,0 +1,57 @@
+:root { --red: #d7262e; --red2: #ff4d6d; --pink: #e05ad6; --line: rgba(215,38,46,.3); --field: rgba(0,0,0,.55); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; color: #f6eeee; overflow: hidden; background: transparent; user-select: none; }
+.hidden { display: none !important; }
+
+#badge { position: absolute; right: 22px; bottom: 210px; padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
+  background: rgba(14,6,8,.82); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+#badge b { color: var(--red2); }
+#badge span { color: #bba9a9; }
+
+#radio { position: absolute; right: 3vw; bottom: 5vh; width: 290px; }
+.antenna { width: 16px; height: 70px; margin-left: 42px; border-radius: 8px 8px 0 0;
+  background: linear-gradient(90deg, #1a0a0c, #3a1418, #1a0a0c); border: 1px solid var(--line); border-bottom: 0; }
+.body { padding: 16px; border-radius: 26px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px;
+  background: linear-gradient(170deg, rgba(52,12,16,.96), rgba(14,6,8,.97) 60%); box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+
+header { display: flex; align-items: center; gap: 10px; }
+header img { width: 36px; height: 36px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(215,38,46,.5); }
+header b { display: block; font-size: 13px; letter-spacing: 4px; font-weight: 900; }
+header small { display: block; font-size: 9px; letter-spacing: 3px; color: var(--red2); font-weight: 800; }
+.led { margin-left: auto; width: 12px; height: 12px; border-radius: 50%; background: #4a2a2c; }
+.led.on { background: #3ee07a; box-shadow: 0 0 10px #3ee07a; }
+.led.bad { background: var(--red2); box-shadow: 0 0 10px var(--red2); }
+
+.screen { padding: 14px; border-radius: 16px; text-align: center; background: #0a1210; border: 1px solid rgba(62,224,122,.25);
+  box-shadow: inset 0 0 22px rgba(62,224,122,.12); font-family: Consolas, 'Courier New', monospace; }
+.screen small { display: block; font-size: 11px; color: #6fbf8e; letter-spacing: 1px; text-transform: uppercase; }
+.screen .big { font-size: 46px; font-weight: 700; color: #8dffb6; text-shadow: 0 0 12px rgba(62,224,122,.5); line-height: 1.15; }
+.screen.off .big, .screen.off small { color: #3b5a48; text-shadow: none; }
+
+.row { display: flex; gap: 8px; }
+input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--field);
+  color: #fff; font: 700 14px 'Segoe UI', Arial; outline: 0; }
+input:focus { border-color: var(--red); }
+input::-webkit-inner-spin-button { -webkit-appearance: none; }
+button { cursor: pointer; font: 800 12px 'Segoe UI', Arial; color: #fff; border: 0; }
+.go { height: 40px; padding: 0 16px; border-radius: 12px; background: linear-gradient(180deg, var(--red2), var(--red)); }
+.go:hover { filter: brightness(1.1); }
+
+.quick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.quick button { height: 34px; border-radius: 10px; background: var(--field); border: 1px solid rgba(255,255,255,.07); position: relative; font-size: 13px; }
+.quick button:hover { border-color: var(--red); }
+.quick button.on { background: var(--red); border-color: var(--red); }
+.quick button.locked { opacity: .35; }
+.quick button.locked::after { content: '🔒'; position: absolute; right: 2px; top: -2px; font-size: 9px; }
+
+.vol { display: flex; align-items: center; gap: 8px; }
+.vol button { width: 30px; height: 30px; border-radius: 9px; background: var(--field); border: 1px solid rgba(255,255,255,.07); font-size: 16px; }
+.vol button:hover { background: var(--red); }
+.bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(0,0,0,.6); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 30%; background: linear-gradient(90deg, var(--red), var(--pink)); }
+#vNum { width: 30px; text-align: right; font-size: 12px; font-weight: 800; color: var(--pink); }
+
+.off { height: 36px; border-radius: 12px; background: rgba(0,0,0,.45); border: 1px solid var(--line); color: #cdbcbc; }
+.off:hover { background: #8e0f15; color: #fff; }
+footer { text-align: center; font-size: 10px; color: #9a8686; font-weight: 700; letter-spacing: 1px; }
+kbd { padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.12); color: #fff; font: 800 10px 'Segoe UI', Arial; }

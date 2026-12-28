@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="panel" class="hidden">
+  <header>
+    <div>
+      <h1 id="title">Hjælp</h1>
+      <p>Røde Pølse RP</p>
+    </div>
+    <button id="x" class="close" title="Luk (Esc)">✕</button>
+  </header>
+
+  <section id="v-help" class="view">
+    <input id="q" type="text" placeholder="Søg, fx bil, tøj, chat, B …" autocomplete="off">
+    <div id="help-list"></div>
+  </section>
+
+  <section id="v-guide" class="view">
+    <h2>Velkommen til Røde Pølse RP 🌭</h2>
+    <p class="lead">Tre ting, du kan starte med:</p>
+    <ol id="goals"></ol>
+    <h3>De 5 vigtigste regler</h3>
+    <ul id="rules"></ul>
+    <p class="lead">Brug for hjælp? Skriv <b>/hjaelp</b>. Guiden kan vises igen med <b>/startguide</b>.</p>
+    <div class="actions">
+      <button id="skip" class="ghost">Spring over</button>
+      <button id="tour">Start rundtur</button>
+    </div>
+  </section>
+
+  <section id="v-board" class="view">
+    <div id="posts"></div>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

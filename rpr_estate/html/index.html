@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Bolig og firma</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: 'Segoe UI', Arial, sans-serif; color: #eef1f6; overflow: hidden; }
+  #box { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 460px;
+    background: rgba(12, 14, 20, 0.97); border-radius: 18px; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 20px 60px rgba(0,0,0,.6); overflow: hidden; }
+  header { padding: 18px 20px 16px; background: linear-gradient(120deg, #7a0f1f, #c8102e); display: flex; gap: 12px; align-items: center; }
+  header img { width: 40px; height: 40px; border-radius: 50%; }
+  header .k { font-size: 11px; letter-spacing: 2px; font-weight: 800; opacity: .8; text-transform: uppercase; }
+  header h1 { font-size: 21px; font-weight: 900; line-height: 1.15; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 10px; }
+  .x { margin-left: auto; align-self: flex-start; background: rgba(0,0,0,.25); padding: 5px 11px; font-weight: 700; font-size: 13px; }
+  main { padding: 16px 20px 20px; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  .s { background: rgba(255,255,255,.05); border-radius: 10px; padding: 10px 12px; }
+  .s span { display: block; font-size: 11px; opacity: .55; } .s b { font-size: 17px; }
+  .note { font-size: 13px; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; background: rgba(255,255,255,.05); }
+  .note.ok { background: rgba(47,179,107,.15); color: #8ff0bd; } .note.warn { background: rgba(255,176,32,.13); color: #ffd27a; }
+  .bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: -4px 0 14px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #c8102e, #ff4d6d); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btns button { padding: 12px; font-weight: 800; font-size: 14px; background: rgba(255,255,255,.08); }
+  .btns button.main { background: #c8102e; grid-column: span 2; }
+  .btns button:hover:not(:disabled) { filter: brightness(1.2); }
+  .btns button:disabled { opacity: .35; cursor: default; }
+  footer { font-size: 11.5px; opacity: .5; padding: 0 20px 14px; }
+</style>
+</head>
+<body>
+<div id="box">
+  <header><img src="logo.png" alt=""><div><div class="k" id="kind"></div><h1 id="title"></h1></div><button class="x" id="close">Luk (Esc)</button></header>
+  <main id="main"></main>
+  <footer id="foot"></footer>
+</div>
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kr = n => Number(n || 0).toLocaleString('da-DK') + ' kr.';
+  const res = () => (typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'rpr_estate');
+  const post = (n, b) => fetch(`https://${res()}/${n}`, { method: 'POST', body: JSON.stringify(b || {}) }).catch(() => {});
+  const $ = id => document.getElementById(id);
+  const stat = (l, v) => `<div class="s"><span>${l}</span><b>${v}</b></div>`;
+  let sure = null;
+
+  function home(d) {
+    $('kind').textContent = '🏠 Bolig'; $('title').textContent = d.name;
+    let note = '', btns = '';
+    if (d.mine) {
+      note = `<div class="note ok">✔ Det er din bolig: ${esc(d.name)} nr. ${Number(d.mine)}</div>`;
+      btns = `<button class="main" data-a="enter">🚪 Gå ind</button><button data-a="intercom">🔔 Ring på hos andre</button><button data-a="sell" data-sure="1">💰 Sælg (${kr(d.sell)})</button>`;
+    } else if (d.other) {
+      note = `<div class="note warn">Du ejer allerede ${esc(d.other)}. Sælg den først, hvis du vil flytte.</div>`;
+      btns = `<button class="main" data-a="intercom">🔔 Ring på</button>`;
+    } else {
+      const can = d.wallet >= d.buy;
+      note = can ? `<div class="note">Du har ${kr(d.wallet)} i kontanter.</div>` : `<div class="note warn">Du mangler ${kr(d.buy - d.wallet)} i kontanter.</div>`;
+      btns = `<button class="main" data-a="buy" ${can ? '' : 'disabled'}>🔑 Køb for ${kr(d.buy)}</button><button data-a="intercom" style="grid-column:span 2">🔔 Ring på</button>`;
+    }
+    $('main').innerHTML = `<div class="stats">${stat('Pris', kr(d.buy))}${stat('Salgspris', kr(d.sell))}${stat('Lejligheder', Number(d.max))}${stat('Dine kontanter', kr(d.wallet))}</div>${note}<div class="btns">${btns}</div>`;
+    $('foot').textContent = 'Ring på: skriv lejlighedens nummer. Ejeren får et ja/nej (F5/F6).';
+  }
+
+  function business(d) {
+    $('kind').textContent = '🏢 Handelskammeret';
+    if (d.biz) {
+      $('title').textContent = d.biz.name;
+      const pct = d.biz.capital > 0 ? Math.min(100, Math.round(d.biz.laundered / d.biz.capital * 100)) : 0;
+      $('main').innerHTML = `<div class="stats">${stat('Kapital', kr(d.biz.capital))}${stat('Hvidvasket', kr(d.biz.laundered))}${stat('Sorte penge på dig', kr(d.dirty))}${stat('Kan hvidvaskes nu', kr(d.left))}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="btns"><button class="main" data-a="launder" ${d.left > 0 ? '' : 'disabled'}>🧼 Hvidvask</button><button data-a="capital">➕ Indskyd kapital</button><button data-a="directory">📒 Firmaliste</button></div>`;
+      $('foot').textContent = 'Du kan hvidvaske op til din kapital. Mere kapital giver mere plads.';
+    } else {
+      $('title').textContent = 'Start et firma';
+      const can = d.wallet >= d.min;
+      $('main').innerHTML = `<div class="stats">${stat('Mindste kapital', kr(d.min))}${stat('Dine kontanter', kr(d.wallet))}</div>
+        <div class="note ${can ? '' : 'warn'}">${can ? 'Du skal vælge et navn (2–30 tegn) og hvor meget kapital du vil sætte ind.' : `Du mangler ${kr(d.min - d.wallet)} i kontanter.`}</div>
+        <div class="btns"><button class="main" data-a="open" ${can ? '' : 'disabled'}>🏢 Åbn firma</button><button data-a="directory" style="grid-column:span 2">📒 Firmaliste</button></div>`;
+      $('foot').textContent = 'Et firma kan hvidvaske sorte penge, op til firmaets kapital.';
+    }
+  }
+
+  $('main').addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]');
+    if (!b || b.disabled) return;
+    if (b.dataset.sure && sure !== b.dataset.a) {
+      sure = b.dataset.a; const old = b.textContent; b.textContent = 'Sikker? Klik igen';
+      setTimeout(() => { if (sure === b.dataset.a) { sure = null; b.textContent = old; } }, 3000); return;
+    }
+    sure = null;
+    post('act', { action: b.dataset.a });
+  });
+  function hide() { $('box').style.display = 'none'; sure = null; }
+  $('close').onclick = () => { hide(); post('close'); };
+  document.addEventListener('keyup', e => { if (e.key === 'Escape') { hide(); post('close'); } });
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    if (m.action === 'close') return hide();
+    if (m.action !== 'data' || !m.data) return;
+    if (m.data.kind === 'home') home(m.data); else business(m.data);
+    $('box').style.display = 'block';
+  });
+</script>
+</body>
+</html>

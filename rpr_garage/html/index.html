@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Garage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --red: #d7262e; --red2: #ff4b55; --pink: #ff6b9a; --bg: rgba(16, 9, 11, .94); --card: rgba(255,255,255,.045); --line: rgba(255,255,255,.08); --green: #2fd17a; --amber: #f0b429; }
+  html, body { background: transparent; font-family: 'Segoe UI', Arial, sans-serif; color: #f6eeee; overflow: hidden; user-select: none; }
+  #app { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 1120px; height: 660px;
+    background: var(--bg); border-radius: 20px; border: 1px solid rgba(215,38,46,.45); box-shadow: 0 30px 80px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.05);
+    grid-template-columns: 380px 1fr; overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+
+  /* venstre: listen */
+  .side { display: flex; flex-direction: column; border-right: 1px solid var(--line); background: rgba(0,0,0,.25); min-height: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 6px; }
+  .brand img { width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(215,38,46,.5); }
+  .brand b { display: block; font-size: 13px; letter-spacing: 4px; font-weight: 900; }
+  .brand small { font-size: 9px; letter-spacing: 2px; color: var(--red2); font-weight: 800; }
+  .kicker { padding: 14px 20px 0; font-size: 10px; letter-spacing: 3px; color: var(--red2); font-weight: 800; }
+  h1 { padding: 2px 20px 0; font-size: 26px; font-weight: 900; line-height: 1.1; }
+  h1 span { color: var(--pink); }
+  .count { padding: 4px 20px 12px; font-size: 12px; opacity: .6; }
+  .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 20px 10px; }
+  .filters button { height: 34px; border-radius: 10px; background: rgba(0,0,0,.4); border: 1px solid var(--line); font-size: 12.5px; font-weight: 700; }
+  .filters button.on { background: linear-gradient(180deg, var(--red2), var(--red)); border-color: transparent; box-shadow: 0 6px 16px rgba(215,38,46,.4); }
+  .search { margin: 0 20px 10px; height: 38px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: #fff; padding: 0 12px; font: inherit; outline: none; }
+  .search:focus { border-color: var(--red); }
+  #list { flex: 1; overflow-y: auto; padding: 0 12px 14px 20px; display: flex; flex-direction: column; gap: 8px; }
+  #list::-webkit-scrollbar { width: 4px; } #list::-webkit-scrollbar-thumb { background: var(--red); border-radius: 2px; }
+  .row { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: 14px; background: var(--card); border: 1px solid transparent; cursor: pointer; transition: .12s; }
+  .row:hover { border-color: rgba(215,38,46,.5); }
+  .row.on { border-color: var(--red); background: rgba(215,38,46,.14); box-shadow: 0 0 0 1px rgba(215,38,46,.35); }
+  .thumb { width: 74px; height: 46px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; font-size: 22px; background: radial-gradient(circle at 30% 30%, rgba(215,38,46,.35), rgba(255,255,255,.03)); }
+  .thumb img, .hero img { width: 100%; height: 100%; object-fit: cover; }
+  .row b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row small { font-size: 11px; opacity: .5; font-family: Consolas, monospace; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+  .dot.in { background: var(--green); box-shadow: 0 0 8px var(--green); } .dot.out { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .empty { opacity: .55; font-size: 13px; padding: 14px 4px; }
+
+  /* højre: den valgte bil */
+  .main { position: relative; display: flex; flex-direction: column; min-height: 0; }
+  .x { position: absolute; top: 16px; right: 16px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,.55); font-weight: 900; font-size: 15px; }
+  .x:hover { background: var(--red); }
+  .hero { position: relative; height: 300px; flex: 0 0 auto; display: grid; place-items: center; font-size: 90px; overflow: hidden;
+    background: radial-gradient(circle at 50% 70%, rgba(215,38,46,.35), rgba(0,0,0,.2) 70%); }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,9,11,0) 45%, rgba(16,9,11,.96)); }
+  .title { position: absolute; left: 26px; bottom: 16px; right: 200px; z-index: 1; font-size: 14px; }
+  .title .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; }
+  .badge.in { background: var(--green); color: #06140c; } .badge.out { background: var(--amber); color: #1a1205; }
+  .title h2 { font-size: 30px; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .title p { font-size: 12.5px; opacity: .7; font-family: Consolas, monospace; }
+  .plate { position: absolute; right: 26px; bottom: 22px; z-index: 1; font-size: 15px; background: #f4f1e8; color: #1b2a6b; font-weight: 900; letter-spacing: 2px; padding: 6px 14px; border-radius: 6px; border: 2px solid #1b2a6b; font-family: Consolas, monospace; }
+  .body { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 26px 0; min-height: 0; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .box h3 { font-size: 10.5px; letter-spacing: 2px; color: var(--red2); font-weight: 900; margin-bottom: 10px; }
+  .stat { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 10px; font-size: 12.5px; margin-bottom: 9px; }
+  .stat:last-child { margin-bottom: 0; }
+  .bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; }
+  .stat em { font-style: normal; text-align: right; opacity: .75; font-weight: 700; font-size: 12px; }
+  .lv { display: flex; gap: 4px; } .lv i { flex: 1; height: 7px; border-radius: 3px; background: rgba(255,255,255,.09); }
+  .lv i.on { background: linear-gradient(90deg, var(--red), var(--pink)); box-shadow: 0 0 6px rgba(255,75,85,.5); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: rgba(255,107,154,.15); color: var(--pink); }
+  .chip.dim { background: rgba(255,255,255,.06); color: #b9aaa8; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 26px 22px; }
+  .btn { height: 52px; border-radius: 14px; font-weight: 900; font-size: 15px; letter-spacing: .3px; transition: .12s; }
+  .btn.go { background: linear-gradient(180deg, var(--red2), var(--red)); box-shadow: 0 10px 24px rgba(215,38,46,.4); }
+  .btn.go:hover { filter: brightness(1.1); }
+  .btn.go.fee { background: linear-gradient(180deg, #f0b429, #b77b0d); color: #1a1205; box-shadow: 0 10px 24px rgba(240,180,41,.25); }
+  .btn.park { background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+  .btn.park:hover { border-color: #3d7bff; background: rgba(61,123,255,.15); }
+  .btn:disabled { opacity: .4; cursor: default; filter: none; box-shadow: none; }
+  .hint { grid-column: 1 / -1; font-size: 11.5px; opacity: .55; text-align: center; margin-top: -4px; }
+  .nocar { flex: 1; display: grid; place-items: center; text-align: center; opacity: .6; font-size: 14px; padding: 40px; }
+  .pd .title {right:20px}
+  .pd .hero {background:radial-gradient(ellipse at 50% 46%,#233656,#16121b 68%)}
+  .pd .hero {height:365px;background:#141a23;display:block}
+  .pd .hero img {width:100%;height:315px;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 20%,#000 80%,transparent)}
+  .pd .hero::after {background:linear-gradient(180deg,transparent 65%,rgba(16,9,11,.96) 88%,#10090b)}
+  .pd .title .badge {position:absolute;bottom:290px;left:0}
+  .pd .title h2 {font-size:25px}
+  .pd .thumb img {object-fit:contain}
+  .pd .box p {font-size:14px;line-height:1.55;color:#d4cbce}
+  .pd .box strong {display:block;margin:4px 0 7px;font-size:19px}
+  .pd #standard {margin:10px 20px 16px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-weight:700}
+  .pd #standard:hover {border-color:var(--red2)}
+  .pd .body {grid-template-rows:minmax(0,1fr)}
+  .pd .thumb {background:linear-gradient(140deg,#29354a,#171822)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="side">
+    <div class="brand"><img src="logo.png" alt=""><div><b>RØDE PØLSE</b><small>ROLEPLAY · EST. 2026</small></div></div>
+    <div class="kicker" id="gname">PARKERING</div>
+    <h1>Dine <span>biler</span></h1>
+    <div class="count" id="count"></div>
+    <div class="filters"><button data-f="all" class="on">Alle</button><button data-f="in">I garagen</button><button data-f="out">Ude</button></div>
+    <input class="search" id="q" placeholder="Søg…" autocomplete="off">
+    <div id="list"></div><button hidden id="standard">Øvrige politibiler ↗</button>
+  </div>
+  <div class="main" id="main">
+    <button class="x" id="closeBtn" title="Luk (Esc)">✕</button>
+    <div id="detail" style="display:contents"></div>
+  </div>
+</div>
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kr = n => Math.floor(n).toLocaleString('da-DK') + ' kr.';
+  const res = () => (typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'rpr_garage');
+  const post = (name, body) => fetch(`https://${res()}/${name}`, { method: 'POST', body: JSON.stringify(body || {}) }).catch(() => {});
+  const $ = id => document.getElementById(id);
+  let police = false;
+  function patrol(c) {
+    return `<img src="img/pd_${encodeURIComponent(c.model)}.jpg" alt="${esc(c.name)}">`;
+  }
+  $('standard').onclick=()=>{hide();post('standard')};
+  let cars = [], fee = 0, inCar = false, busy = false, filter = 'all', sel = null;
+
+  // billede: egen fil i html/img (jpg, webp eller png), ellers GTA's eget billede, ellers et ikon
+  function imgTag(model, icon) {
+    const m = encodeURIComponent(String(model).toLowerCase());
+    const srcs = [`img/${m}.jpg`, `img/${m}.webp`, `img/${m}.png`, `https://docs.fivem.net/vehicles/${m}.webp`];
+    return `<img src="${srcs[0]}" data-n="0" data-i="${icon}" data-s='${JSON.stringify(srcs)}' alt="">`;
+  }
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (img.tagName !== 'IMG' || !img.dataset.s) return;
+    const srcs = JSON.parse(img.dataset.s), n = Number(img.dataset.n) + 1;
+    if (n < srcs.length) { img.dataset.n = n; img.src = srcs[n]; } else img.replaceWith(document.createTextNode(img.dataset.i));
+  }, true);
+
+  const color = p => p < 40 ? '#d7262e' : p < 75 ? '#f0b429' : '#2fd17a';
+  function bar(label, p, invert) {
+    if (p == null) return `<div class="stat"><span>${label}</span><div class="bar"></div><em>–</em></div>`;
+    const c = invert ? color(100 - p) : color(p);
+    return `<div class="stat"><span>${label}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div><em>${p} %</em></div>`;
+  }
+  function levels(c) {
+    return (c.levels || []).map(l => `<div class="stat"><span>${esc(l.label)}</span><div class="lv">${
+      Array.from({ length: l.max }, (_, i) => `<i class="${i < l.lv ? 'on' : ''}"></i>`).join('')}</div><em>${l.lv ? 'Niv. ' + l.lv : 'Stock'}</em></div>`).join('');
+  }
+
+  function visible() {
+    const q = $('q').value.trim().toLowerCase();
+    return cars.filter(c => (filter === 'all' || (filter === 'in') === c.inside) && (!q || c.name.toLowerCase().includes(q) || c.model.toLowerCase().includes(q)));
+  }
+  function renderList() {
+    const l = visible();
+    if (!l.find(c => sel && c.model === sel)) sel = l[0] ? l[0].model : null;
+    $('list').innerHTML = l.length ? l.map(c => `<div class="row${c.model === sel ? ' on' : ''}" data-m="${esc(c.model)}">
+      <div class="thumb">${police ? patrol(c) : imgTag(c.model, '🚗')}</div>
+      <div><b>${esc(c.name)}</b><small>${esc(c.plate || c.model)}</small></div>
+      <span class="dot ${c.inside ? 'in' : 'out'}" title="${c.inside ? 'I garagen' : 'Ude'}"></span></div>`).join('')
+      : `<div class="empty">${cars.length ? 'Ingen biler her.' : 'Du ejer ingen biler endnu. Køb en hos bilforhandleren.'}</div>`;
+    renderDetail();
+  }
+  function renderDetail() {
+    const c = cars.find(x => x.model === sel);
+    if (police) {
+      const out=cars.find(x=>!x.inside);
+      const note=out?'Aflevér din tjenestebil, før du henter en anden.':inCar?'Stig ud af bilen, før du henter en tjenestebil.':'Du kan have én tjenestebil ude ad gangen.';
+      $('detail').innerHTML=(c ? `
+        <div class="hero">${patrol(c)}<div class="title">
+          <span class="badge ${c.inside?'in':'out'}">${c.inside?'● I GARAGEN':'● UDE'}</span>
+          <h2>${esc(c.name)}</h2><p>${esc(c.model)}</p></div></div>
+        <div class="body">
+          <div class="box"><h3>TJENESTEBIL</h3><strong>${/civil/i.test(c.name)?'Civil':/indsatsleder/i.test(c.name)?'Indsatsleder':'Patrulje'}</strong><p>Gratis udlevering til politiet.</p></div>
+          <div class="box"><h3>DIN AKTIVE BIL</h3><strong>${out?esc(out.name):'Ingen bil ude'}</strong><p>${out?'Aflevér ved en politigarage.':'Vælg en bil på listen.'}</p></div>
+        </div>`:'<div class="nocar">Ingen biler matcher dit valg.</div>')+
+        `<div class="actions"><button id="goBtn" class="btn go" ${!c||out||inCar?'disabled':''}>Hent tjenestebil</button>
+        <button id="parkBtn" class="btn park" ${out?'':'disabled'}>Aflevér tjenestebil</button><div class="hint">${note}</div></div>`;
+      $('goBtn').onclick=()=>{if(busy||!c||out||inCar)return;busy=true;setTimeout(()=>busy=false,1600);post('take',{model:c.model})};
+      bindPark();return;
+    }
+    const park = `<button class="btn park" id="parkBtn">🅿️ ${inCar ? 'Parkér bilen du sidder i' : 'Parkér bilen tæt på'}</button>`
+      + (inCar ? '<button class="btn park" id="tuneBtn">🔧 Værksted · tuning og reparation</button>' : '');
+    if (!c) { $('detail').innerHTML = `<div class="nocar">Vælg en bil til venstre.</div><div class="actions">${park}</div>`; bindPark(); return; }
+    const extras = c.extras && c.extras.length ? c.extras.map(x => `<span class="chip">${esc(x)}</span>`).join('') : '<span class="chip dim">Ingen ekstra</span>';
+    const go = c.inside ? `<button class="btn go" id="goBtn"${inCar ? ' disabled' : ''}>🔑 Tag bilen ud</button>`
+      : `<button class="btn go fee" id="goBtn"${inCar ? ' disabled' : ''}>🚚 Hent hjem · ${kr(fee)}</button>`;
+    const st = c.state || {};
+    $('detail').innerHTML = `
+      <div class="hero">${imgTag(c.model, '🏎️')}
+        <div class="title"><span class="badge ${c.inside ? 'in' : 'out'}">${c.inside ? '● I GARAGEN' : '● UDE I BYEN'}</span>
+          <h2>${esc(c.name)}</h2><p>${esc(c.model)}${c.price ? ' · værdi ' + kr(c.price) : ''}${c.rented ? ' · lejet' : ''}</p></div>
+        ${c.plate ? `<div class="plate">${esc(c.plate)}</div>` : ''}</div>
+      <div class="body">
+        <div class="box"><h3>STAND</h3>${bar('Motor', st.engine)}${bar('Karrosseri', st.body)}${bar('Snavs', st.dirt, true)}</div>
+        <div class="box"><h3>TUNING</h3>${levels(c)}<div class="chips">${extras}</div></div>
+      </div>
+      <div class="actions">${go}${park}
+        <div class="hint">${inCar ? 'Du sidder i en bil: parkér den eller stig ud for at tage en anden ud.' : c.inside ? 'Bilen holder klar til dig, når du tager den ud.' : 'Bilen står et sted i byen. Vi henter den hjem for dig.'}</div></div>`;
+    $('goBtn').onclick = () => { if (busy) return; busy = true; setTimeout(() => busy = false, 1600); post('take', { model: c.model }); };
+    bindPark();
+  }
+  function bindPark() { const tb = $('tuneBtn'); if (tb) tb.onclick = () => { hide(); post('tune'); }; const b = $('parkBtn'); if (b) b.onclick = () => { if (busy) return; busy = true; setTimeout(() => busy = false, 1600); post('store'); }; }
+
+  $('list').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r) return; sel = r.dataset.m; renderList(); });
+  document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+    filter = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === b)); renderList();
+  });
+  $('q').addEventListener('input', renderList);
+  function hide() { $('app').style.display = 'none'; }
+  function closeUI() { hide(); post('close'); }
+  $('closeBtn').onclick = closeUI;
+  document.addEventListener('keyup', e => { if (e.key === 'Escape') closeUI(); });
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    if (m.action === 'open') {
+      const wasOpen = $('app').style.display === 'grid';
+      cars = Array.isArray(m.cars) ? m.cars : []; fee = Number(m.fee) || 0; inCar = !!m.inCar;
+      if (!wasOpen || police!==!!m.police) {
+        $('q').value='';sel=null;filter='all';busy=false;
+        document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));
+      }
+      police=!!m.police;
+      $('app').classList.toggle('pd',police);
+      $('standard').hidden=!police;
+      document.querySelector('h1').innerHTML=police?'Tjeneste<span>biler</span>':'Dine <span>biler</span>';
+      $('gname').textContent = String(m.name || 'Parkering').toUpperCase();
+      const inside = cars.filter(c => c.inside).length;
+      $('count').textContent = `${cars.length} biler · ${inside} i garagen · ${cars.length - inside} ude`;
+      $('app').style.display = 'grid'; renderList();
+    } else if (m.action === 'close') hide();
+  });
+</script>
+</body>
+</html>
