@@ -1,3 +1,16 @@
+-- Fælles kontrol af deaktiverede punkter.
+local function rodOff(x,y,z)
+    if type(x)~='number' then
+        if not x then return false end
+        x,y,z=x.x or x[1],x.y or x[2],x.z or x[3]
+    end
+    if not (x and y and z) then return false end
+    for _,p in ipairs(GlobalState.rodRemovedPoints or {}) do
+        if (x-p.x)^2+(y-p.y)^2+(z-p.z)^2<=100.0 then return true end
+    end
+    return false
+end
+
 -- Kører inde i vRP. Serveren holder styr på, hvilke døre der er låst, og tjekker at det er politiet.
 local env = {}
 load(LoadResourceFile('rpr_doors', 'config.lua'), '@rpr_doors/config.lua', 't', env)()
@@ -24,7 +37,7 @@ RegisterNetEvent('rpr_doors:toggle', function(id)
         if not canUse(user) then notify(src, 'Kun politiet kan låse den dør.') return end
         local p = GetEntityCoords(GetPlayerPed(src))
         local dd = d.doors[1]
-        if #(p - vector3(dd[2], dd[3], dd[4])) > d.dist + 2.5 then return end
+        if rodOff(dd[2],dd[3],dd[4]) or #(p - vector3(dd[2], dd[3], dd[4])) > d.dist + 2.5 then return end
         state[d.id] = not state[d.id]
         TriggerClientEvent('rpr_doors:set', -1, d.id, state[d.id])
     end)

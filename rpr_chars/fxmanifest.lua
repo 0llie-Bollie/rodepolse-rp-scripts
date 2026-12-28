@@ -13,5 +13,5 @@ server_scripts { '@vrp/lib/utils.lua', 'boot.lua' }
 client_scripts { 'config.lua', 'client.lua' }
 
 ui_page 'html/index.html'
-files { 'config.lua', 'html/index.html', 'html/style.css', 'html/app.js' }
+files { 'config.lua', 'html/index.html', 'html/style.css', 'html/app.js', 'html/rod.png' }
 -- vrpside.lua læses af vRP via loadScript (kun på serveren). Efter ændringer skal hele serveren genstartes.

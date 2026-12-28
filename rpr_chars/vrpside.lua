@@ -103,12 +103,12 @@ net('rpr_chars:select', function(src, cid)
     if not user or not cid or busy[user.id] then return end
     if not owns(user, cid) then return end
     if cid == user.cid then
-        TriggerClientEvent('rpr_chars:close', src, false)
+        TriggerClientEvent('rpr_chars:close', src, false, user.cid)
         return
     end
     local ok = switchTo(user, cid)
     if ok then
-        TriggerClientEvent('rpr_chars:close', src, true)
+        TriggerClientEvent('rpr_chars:close', src, true, user.cid)
         notify(src, ('Velkommen tilbage, ~g~%s %s~w~.'):format(user.identity.firstname, user.identity.name))
     else
         TriggerClientEvent('rpr_chars:error', src, 'Karakteren kunne ikke indlæses. Prøv igen om lidt.')
@@ -147,7 +147,7 @@ net('rpr_chars:create', function(src, data)
     })
     vRP:setCData(cid, 'rpr:height', tostring(height))
     vRP:triggerEvent('characterIdentityUpdate', user)
-    TriggerClientEvent('rpr_chars:close', src, not reused)
+    TriggerClientEvent('rpr_chars:close', src, not reused, user.cid)
     heal(user)
     notify(src, ('Velkommen til byen, ~g~%s %s~w~! Skriv ~y~/tøj~w~ for at klæde dig på.'):format(first, last))
     print(('[rpr_chars] bruger #%d oprettede karakter %d'):format(user.id, cid))
@@ -186,6 +186,10 @@ local Ext = class('RprChars', vRP.Extension)
 Ext.event = {}
 function Ext.event:playerSpawn(user, first_spawn)
     if first_spawn then SetTimeout(500, function() async(function() if vRP.users_by_source[user.source] then openFor(user, true) end end) end) end
+end
+function Ext.event:playerStateLoaded(user)
+    local c=user.cdata.state and user.cdata.state.customization or {}
+    TriggerClientEvent('rpr_chars:stateReady',user.source,user.cid,c.modelhash or c.model)
 end
 function Ext.event:playerLeave(user) lastSwitch[user.id], busy[user.id] = nil, nil end
 vRP:registerExtension(Ext)

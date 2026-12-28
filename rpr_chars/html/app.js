@@ -1,8 +1,8 @@
-// Røde Pølse RP: karaktervælger (NUI)
+// Røde Pølse RP: karaktervælger (NUI). Info til venstre, rombe-pladser nederst.
 const $ = (id) => document.getElementById(id);
 const res = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'rpr_chars';
 let state = { chars: [], slots: 3, limits: {} };
-let pendingDelete = null;
+let sel = 0;
 let busy = false;
 
 function post(name, data) {
@@ -22,48 +22,63 @@ function showError(msg) {
   showError.t = setTimeout(() => e.classList.add('hidden'), 4500);
 }
 
-function render() {
+const formOpen = () => !$('form').classList.contains('hidden');
+const confirmOpen = () => !$('confirm').classList.contains('hidden');
+
+function renderSlots() {
   const box = $('slots');
   box.innerHTML = '';
   for (let i = 0; i < state.slots; i++) {
     const c = state.chars[i];
     const el = document.createElement('div');
-    if (c) {
-      el.className = 'slot';
-      el.innerHTML = `
-        <div class="num">KARAKTER ${i + 1}</div>
-        <div class="name">${esc(c.firstname)} ${esc(c.name)}</div>
-        ${c.current ? '<div class="tag">Sidst spillet</div>' : ''}
-        <div class="info">
-          Alder: ${esc(c.age)} år<br>
-          Højde: ${c.height ? esc(c.height) + ' cm' : 'ikke angivet'}<br>
-          ${c.phone ? 'Telefon: ' + esc(c.phone) : ''}
-        </div>
-        <div class="grow"></div>
-        <button data-play="${c.cid}">Spil</button>
-        ${c.current ? '' : `<button class="small danger" data-del="${c.cid}">${pendingDelete === c.cid ? 'Tryk igen for at slette' : 'Slet'}</button>`}`;
-    } else {
-      el.className = 'slot empty';
-      el.innerHTML = '<div class="plus">+</div><div>Ny karakter</div>';
-      el.onclick = openForm;
-    }
+    el.className = 'slot' + (c ? '' : ' empty') + (i === sel ? ' sel' : '');
+    el.innerHTML = `<b>${c ? i + 1 : '+'}</b>`;
+    el.onclick = () => choose(i);
+    el.ondblclick = () => { choose(i); play(); };
     box.appendChild(el);
   }
-  box.querySelectorAll('[data-play]').forEach((b) => (b.onclick = () => {
-    if (busy) return;
-    busy = true;
-    post('select', { cid: Number(b.dataset.play) });
-  }));
-  box.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => {
-    const cid = Number(b.dataset.del);
-    if (pendingDelete === cid) {
-      pendingDelete = null;
-      post('delete', { cid });
-    } else {
-      pendingDelete = cid;
-      render();
-    }
-  }));
+}
+
+function renderInfo() {
+  const c = state.chars[sel];
+  const info = $('info');
+  info.classList.remove('hidden');
+  // genstart animationen ved hvert skift
+  info.style.animation = 'none'; void info.offsetWidth; info.style.animation = '';
+  $('i-num').textContent = `KARAKTER ${sel + 1}`;
+  if (c) {
+    info.classList.remove('empty');
+    $('i-name').textContent = `${c.firstname} ${c.name}`;
+    $('i-tag').classList.toggle('hidden', !c.current);
+    $('i-lines').innerHTML = `
+      <div><span>Alder</span>${esc(c.age)} år</div>
+      <div><span>Højde</span>${c.height ? esc(c.height) + ' cm' : 'ikke angivet'}</div>
+      ${c.phone ? `<div><span>Telefon</span>${esc(c.phone)}</div>` : ''}`;
+    $('play').textContent = 'Spil';
+    $('del').classList.toggle('hidden', !!c.current);
+  } else {
+    info.classList.add('empty');
+    $('i-name').textContent = 'Tom plads';
+    $('i-tag').classList.add('hidden');
+    $('i-lines').innerHTML = '<div>Lav en ny karakter på denne plads.</div>';
+    $('play').textContent = 'Opret karakter';
+    $('del').classList.add('hidden');
+  }
+}
+
+function choose(i) {
+  if (busy || i < 0 || i >= state.slots) return;
+  sel = i;
+  renderSlots();
+  renderInfo();
+}
+
+function play() {
+  if (busy) return;
+  const c = state.chars[sel];
+  if (!c) return openForm();
+  busy = true;
+  post('select', { cid: c.cid });
 }
 
 function openForm() {
@@ -73,19 +88,34 @@ function openForm() {
   $('f-height').value = Math.min(180, L.maxHeight);
   $('h-val').textContent = $('f-height').value + ' cm';
   $('f-first').value = ''; $('f-last').value = ''; $('f-age').value = 25;
-  $('slots').classList.add('hidden');
+  $('f-hint').textContent = `Alder ${L.minAge}–${L.maxAge} år · højde ${L.minHeight}–${L.maxHeight} cm. Navnet er dit RP-navn, ikke dit rigtige navn eller kendte personer.`;
+  $('info').classList.add('hidden');
+  $('picker').classList.add('hidden');
   $('form').classList.remove('hidden');
-  $('title').textContent = 'Lav din karakter';
-  $('sub').textContent = `Alder ${L.minAge}–${L.maxAge} år · højde ${L.minHeight}–${L.maxHeight} cm`;
+  // første karakter: ingen tilbage-knap, der er intet at gå tilbage til
+  $('f-cancel').classList.toggle('hidden', state.chars.length === 0);
   $('f-first').focus();
 }
 
 function closeForm() {
   $('form').classList.add('hidden');
-  $('slots').classList.remove('hidden');
-  $('title').textContent = 'Vælg din karakter';
-  $('sub').textContent = `Du har ${state.slots} pladser. Vælg en karakter, eller lav en ny.`;
+  $('picker').classList.remove('hidden');
+  renderInfo();
 }
+
+$('play').onclick = play;
+$('del').onclick = () => {
+  const c = state.chars[sel];
+  if (!c || c.current) return;
+  $('c-name').textContent = `${c.firstname} ${c.name}`;
+  $('confirm').classList.remove('hidden');
+};
+$('c-no').onclick = () => $('confirm').classList.add('hidden');
+$('c-yes').onclick = () => {
+  const c = state.chars[sel];
+  $('confirm').classList.add('hidden');
+  if (c) post('delete', { cid: c.cid });
+};
 
 $('f-height').oninput = () => ($('h-val').textContent = $('f-height').value + ' cm');
 $('f-cancel').onclick = closeForm;
@@ -104,17 +134,49 @@ $('f-ok').onclick = () => {
 };
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !$('form').classList.contains('hidden')) $('f-ok').click();
+  if ($('app').classList.contains('hidden')) return;
+  if (confirmOpen()) {
+    if (e.key === 'Escape') $('c-no').click();
+    return;
+  }
+  if (formOpen()) {
+    if (e.key === 'Enter') $('f-ok').click();
+    else if (e.key === 'Escape' && state.chars.length > 0) closeForm();
+    return;
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'a') choose(sel - 1);
+  else if (e.key === 'ArrowRight' || e.key === 'd') choose(sel + 1);
+  else if (e.key === 'Enter') play();
 });
 
 window.addEventListener('message', (ev) => {
   const d = ev.data || {};
+  if (d.action === 'entering') {
+    $('app').classList.add('hidden');
+    const cover=arrivalTemplate.cloneNode(true);
+    cover.querySelector('strong').textContent='Gør din karakter klar';
+    finishArrival();
+    document.body.appendChild(cover);
+    arrivalTimeout=setTimeout(finishArrival,14000);
+    return;
+  }
+  if (d.action === 'arrivalSpawn') {
+    clearTimeout(arrivalTimeout);
+    arrivalTimeout = setTimeout(finishArrival, 20000);
+  }
+  if (d.action === 'open' || d.action === 'close') finishArrival();
   if (d.action === 'open') {
     state = { chars: d.chars || [], slots: d.slots || 3, limits: d.limits || {} };
-    busy = false; pendingDelete = null;
-    closeForm();
-    render();
+    busy = false;
+    $('confirm').classList.add('hidden');
+    // start på den karakter man sidst spillede, ellers den første
+    const cur = state.chars.findIndex((c) => c && c.current);
+    sel = cur >= 0 ? cur : 0;
     $('app').classList.remove('hidden');
+    $('form').classList.add('hidden');
+    $('picker').classList.remove('hidden');
+    renderSlots();
+    renderInfo();
     if (state.chars.length === 0) openForm();
   } else if (d.action === 'close') {
     busy = false;
@@ -123,3 +185,13 @@ window.addEventListener('message', (ev) => {
     showError(d.msg);
   }
 });
+
+function finishArrival() {
+  clearTimeout(arrivalTimeout);
+  $('arrival')?.remove();
+}
+const arrivalTemplate=$('arrival').cloneNode(true);
+let arrivalTimeout = setTimeout(finishArrival, 90000);
+post('arrivalReady').then(r=>r?.json()).then(data=>{
+  if(data?.skip) finishArrival();
+}).catch(()=>{});

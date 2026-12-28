@@ -1,3 +1,18 @@
+-- Fælles 10 m-zoner fra vRP Map. Test punktets position, ikke spillerens.
+local rodZones=GlobalState.rodRemovedPoints or {}
+AddStateBagChangeHandler('rodRemovedPoints','global',function(_,_,value) rodZones=value or {} end)
+local function rodOff(x,y,z)
+    if type(x)~='number' then
+        if not x then return false end
+        x,y,z=x.x or x[1],x.y or x[2],x.z or x[3]
+    end
+    if not (x and y and z) then return false end
+    for _,p in ipairs(rodZones) do
+        if (x-p.x)^2+(y-p.y)^2+(z-p.z)^2<=100.0 then return true end
+    end
+    return false
+end
+
 -- Røde Pølse RP: døre i politistationen. Låste døre kan ikke åbnes; politiet trykker E for at låse op/i.
 local state, police, added = {}, false, false
 
@@ -56,7 +71,7 @@ CreateThread(function()
                 local x, y, z = dd[2], dd[3], dd[4]
                 if #d.doors > 1 then x = (dd[2] + d.doors[2][2]) / 2 y = (dd[3] + d.doors[2][3]) / 2 end
                 local dist = #(p - vector3(x, y, z))
-                if dist < d.dist + 0.5 and (not bd or dist < bd) then best, bd = { d = d, x = x, y = y, z = z }, dist end
+                if dist < d.dist + 0.5 and (not bd or dist < bd) and not rodOff(x,y,z) then best, bd = { d = d, x = x, y = y, z = z }, dist end
             end
             if best then
                 wait = 0

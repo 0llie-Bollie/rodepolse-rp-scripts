@@ -6,17 +6,34 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="arrival" role="status">
+  <img src="rod.png" alt="Rød Pølse RP">
+  <strong>Henter dine karakterer</strong>
+  <div></div>
+</div>
 <div id="app" class="hidden">
-  <header>
-    <div class="brand">RØDE PØLSE <span>RP</span></div>
-    <h1 id="title">Vælg din karakter</h1>
-    <p id="sub">Du har 3 pladser. Vælg en karakter, eller lav en ny.</p>
-  </header>
+  <div class="brand">RØDE PØLSE <span>RP</span></div>
 
-  <main id="slots"></main>
+  <!-- valgt karakter, venstre side -->
+  <section id="info">
+    <div id="i-num" class="num">KARAKTER 1</div>
+    <h1 id="i-name">Navn</h1>
+    <div id="i-tag" class="tag hidden">Sidst spillet</div>
+    <div id="i-lines" class="lines"></div>
+  </section>
 
+  <!-- pladser og knapper, nederst i midten -->
+  <section id="picker">
+    <div id="slots"></div>
+    <button id="play" class="glow">Spil</button>
+    <button id="del" class="link hidden">Slet karakter</button>
+    <div class="keys">← → skift plads · Enter vælg</div>
+  </section>
+
+  <!-- ny karakter -->
   <section id="form" class="hidden">
-    <h2>Ny karakter</h2>
+    <div class="num">NY KARAKTER</div>
+    <h2>Lav din karakter</h2>
     <div class="row">
       <label>Fornavn<input id="f-first" maxlength="20" autocomplete="off" placeholder="fx Mads"></label>
       <label>Efternavn<input id="f-last" maxlength="20" autocomplete="off" placeholder="fx Jensen"></label>
@@ -25,12 +42,23 @@
       <label>Alder<input id="f-age" type="number" value="25"></label>
       <label>Højde <b id="h-val">180 cm</b><input id="f-height" type="range" value="180"></label>
     </div>
-    <p class="hint">Navnet er dit RP-navn. Brug ikke dit rigtige navn eller kendte personer.</p>
+    <p id="f-hint" class="hint">Navnet er dit RP-navn. Brug ikke dit rigtige navn eller kendte personer.</p>
     <div class="actions">
       <button id="f-cancel" class="ghost">Tilbage</button>
-      <button id="f-ok">Opret karakter</button>
+      <button id="f-ok" class="glow">Opret karakter</button>
     </div>
   </section>
+
+  <div id="confirm" class="hidden">
+    <div class="box">
+      <h3>Slet <span id="c-name"></span>?</h3>
+      <p>Karakteren og alt hvad den ejer bliver slettet. Det kan ikke fortrydes.</p>
+      <div class="actions">
+        <button id="c-no" class="ghost">Annuller</button>
+        <button id="c-yes" class="danger">Ja, slet</button>
+      </div>
+    </div>
+  </div>
 
   <div id="error" class="hidden"></div>
 </div>
