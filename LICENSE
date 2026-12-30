@@ -1,21 +1,22 @@
-MIT License
+Copyright (c) 2026 Ollie_Bollie (Røde Pølse RP). All rights reserved.
 
-Copyright (c) 2026 Ollie_Bollie
+The code in this repository is published so it can be read. Unless a folder
+says otherwise, you may NOT copy, use, change, run on a server, share or sell
+it, in whole or in part, without written permission from the copyright holder.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Exceptions
+----------
+These folders are open source under the MIT License (see the LICENSE file in
+each folder). You may use them under that license:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+  rpr_actions, rpr_emotes, rpr_guide, rpr_qol, rpr_social, rpr_ui
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Third-party parts keep their own licenses and are not covered by the
+reservation above:
+
+  - rpr_inventory/html/img: item icons by SwisserDev, CC0 (public domain).
+
+Copies of this repository obtained before 30 December 2026 were licensed under
+the MIT License, and that grant applies to those copies.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

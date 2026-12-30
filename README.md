@@ -20,7 +20,7 @@ Vehicle models, MLOs and clothing packs used on the server are third-party and *
 
 ## Install
 
-1. Put the `rpr_*` folders in your server's `resources` folder.
+1. Only the MIT folders listed under License may be used on your server. The rest needs permission.
 2. Add `ensure rpr_<name>` to `server.cfg` after vRP and oxmysql.
 3. Secrets go in `server.cfg`, never in the code:
 
@@ -35,4 +35,8 @@ Discord role/channel IDs for the watchlist are set in `rpr_watchlist/config.lua`
 
 ## License
 
-MIT – see [LICENSE](LICENSE).
+All rights reserved – see [LICENSE](LICENSE). You may read the code, but not copy or use it without permission.
+
+Open under MIT (free to use): `rpr_actions`, `rpr_emotes`, `rpr_guide`, `rpr_qol`, `rpr_social`, `rpr_ui` – each has its own LICENSE file.
+
+Third-party: inventory icons by SwisserDev (CC0).
