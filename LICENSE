@@ -9,7 +9,7 @@ Exceptions
 These folders are open source under the MIT License (see the LICENSE file in
 each folder). You may use them under that license:
 
-  rpr_actions, rpr_guide, rpr_qol, rpr_social, rpr_ui
+  rpr_dealer, rpr_doors, rpr_estate, rpr_garage, rpr_guide, rpr_interact, rpr_kiosk, rpr_mdt, rpr_motors, rpr_qol, rpr_rp, rpr_rpchat, rpr_sdphone, rpr_tuning, rpr_watchlist
 
 Third-party parts keep their own licenses and are not covered by the
 reservation above:
