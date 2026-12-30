@@ -9,7 +9,7 @@ Exceptions
 These folders are open source under the MIT License (see the LICENSE file in
 each folder). You may use them under that license:
 
-  rpr_actions, rpr_emotes, rpr_guide, rpr_qol, rpr_social, rpr_ui
+  rpr_actions, rpr_guide, rpr_qol, rpr_social, rpr_ui
 
 Third-party parts keep their own licenses and are not covered by the
 reservation above:

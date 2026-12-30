@@ -13,7 +13,7 @@ Danske FiveM-scripts til vRP 2. Al tekst i spillet er på dansk.
 | `rpr_inventory` | Inventory UI (icons: SwisserDev, CC0) |
 | `rpr_garage`, `rpr_dealer`, `rpr_tuning`, `rpr_motors`, `rpr_biltjek`, `rpr_engines` | Vehicles: garage, dealership, tuning, vehicle systems |
 | `rpr_staff`, `rpr_admin`, `rpr_watchlist`, `rpr_blacklist` | Staff tools, admin commands, watchlist with Discord alerts |
-| `rpr_chars`, `rpr_clothing`, `rpr_tattoo`, `rpr_emotes` | Characters, clothing, tattoos, emotes |
+| `rpr_chars`, `rpr_clothing`, `rpr_tattoo` | Characters, clothing, tattoos, emotes |
 | `rpr_mdt`, `rpr_doors`, `rpr_estate`, `rpr_kiosk`, `rpr_interact`, … | MDT, doors, housing, shops, interaction menu and more |
 
 Vehicle models, MLOs and clothing packs used on the server are third-party and **not** included.
@@ -37,6 +37,6 @@ Discord role/channel IDs for the watchlist are set in `rpr_watchlist/config.lua`
 
 All rights reserved – see [LICENSE](LICENSE). You may read the code, but not copy or use it without permission.
 
-Open under MIT (free to use): `rpr_actions`, `rpr_emotes`, `rpr_guide`, `rpr_qol`, `rpr_social`, `rpr_ui` – each has its own LICENSE file.
+Open under MIT (free to use): `rpr_actions`, `rpr_guide`, `rpr_qol`, `rpr_social`, `rpr_ui` – each has its own LICENSE file.
 
 Third-party: inventory icons by SwisserDev (CC0).
